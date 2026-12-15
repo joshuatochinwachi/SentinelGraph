@@ -4,7 +4,7 @@
 Applies to every AI coding agent and every IDE working on this repository. These rules exist so that work survives a change of agent, model or IDE.
 
 Owner: Joshua Tochukwu Nwachukwu
-Rules version: 1.0 (2026-12-14)
+Rules version: 1.0 (2026-12-15)
 
 ---
 
@@ -78,6 +78,15 @@ Same-rank conflicts go to Josh.
 - If you suspect a secret was committed, stop, tell Josh, and recommend rotating it. Do not rewrite history without asking.
 - Never run destructive commands (drop database, force push, delete branches, delete raw data) without explicit approval from Josh in this session.
 - Do not make live provider calls in loops without the rate limiter and budget tracker in place. Respect free-tier limits.
+
+### 8.1 This repository is PUBLIC
+
+Everything committed is visible to everyone. Therefore:
+
+- Never write into any committed file (code, docs, state files, fixtures, logs, commit messages): API key values, local machine paths that contain a username, email addresses, phone numbers, or other personal data.
+- Never commit `docs/reference/` (it is git-ignored on purpose), the source brief (`DATA_ENGINEERING_CAPSTONE_PROJECTS.md`, it names other students), `.env`, database dumps, or raw provider fixtures that contain request URLs with keys. Fixtures store response bodies only, with any key-bearing field removed.
+- Before every commit, check `git status` and the diff for the items above. Run the secret scanner.
+- If you describe the local environment in STATE.md, use generic wording (for example "Windows, project folder path contains special characters") and no real paths.
 
 ## 9. Scope discipline
 
