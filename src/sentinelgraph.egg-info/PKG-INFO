@@ -1,0 +1,30 @@
+Metadata-Version: 2.4
+Name: sentinelgraph
+Version: 0.1.0
+Summary: Blockchain wallet intelligence and suspicious activity detection platform (REST + MCP)
+License: MIT
+Requires-Python: >=3.11
+License-File: LICENSE
+Requires-Dist: alembic
+Requires-Dist: certifi>=2026.11.20
+Requires-Dist: fastapi
+Requires-Dist: httpx
+Requires-Dist: mcp<3.0.0,>=2.3.0
+Requires-Dist: networkx
+Requires-Dist: psycopg[binary]
+Requires-Dist: pydantic>=2.12.0
+Requires-Dist: pydantic-settings
+Requires-Dist: pyyaml
+Requires-Dist: sqlalchemy>=2.0
+Requires-Dist: structlog
+Requires-Dist: typer
+Requires-Dist: uvicorn[standard]
+Provides-Extra: dev
+Requires-Dist: hypothesis; extra == "dev"
+Requires-Dist: mypy; extra == "dev"
+Requires-Dist: pytest; extra == "dev"
+Requires-Dist: pytest-asyncio; extra == "dev"
+Requires-Dist: respx; extra == "dev"
+Requires-Dist: ruff; extra == "dev"
+Requires-Dist: types-PyYAML; extra == "dev"
+Dynamic: license-file

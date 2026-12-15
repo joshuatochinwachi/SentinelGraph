@@ -1,0 +1,45 @@
+"""Application settings loaded from environment variables."""
+
+from __future__ import annotations
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Typed runtime configuration for SentinelGraph."""
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    sg_env: str = "local"
+    log_level: str = "INFO"
+
+    database_url: str = "postgresql+psycopg://postgres:postgres@localhost:5432/sentinelgraph_dev"
+    database_url_readonly: str = ""
+
+    etherscan_api_key: str = ""
+    etherscan_base_url: str = "https://api.etherscan.io/v2/api"
+    etherscan_rps: float = 2.5
+
+    blockscout_api_key: str = ""
+    blockscout_base_url: str = "https://api.blockscout.com"
+    blockscout_rps: float = 4.0
+    daily_call_budget: int = 80000
+
+    default_chain_id: int = 1
+    finality_buffer_blocks: int = 64
+    default_window_days: int = 90
+    ingest_history_days: int = 180
+    max_records_per_wallet: int = 50000
+    freshness_hours: int = 36
+
+    ruleset_path: str = "config/ruleset.yaml"
+    ofac_sdn_url: str = "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN_ADVANCED.XML"
+
+
+def get_settings() -> Settings:
+    """Return a Settings instance."""
+    return Settings()

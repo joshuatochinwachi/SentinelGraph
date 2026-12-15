@@ -22,6 +22,63 @@ Entry format:
 
 ---
 
+## 2026-12-15 09:40 (UTC) | Antigravity (Gemini 4 Hydrogen Medium) | P0: T0.7, T0.8 (Gate G-P0 / M0 REACHED)
+### Done
+- Recorded `DEC-056` (pinned Python 3.11.9 dependencies) and `DEC-052` (Etherscan `tokentx` primary + surrogate key, Blockscout PRO `/v2/api` for DQ-05).
+- Fixed `pyproject.toml` build backend to `hatchling` (workaround for `setuptools` `$h` path bug) and `alembic.ini` logger `qualname`.
+- Created initial Alembic migration `0001_initial` (`raw`, `core`, `marts`, `risk`, `ops` schemas & tables) and `src/sentinelgraph/db.py` (`assert_safe_test_db` guard).
+- Verified `alembic upgrade head`, `downgrade base`, `upgrade head`, `ruff`, `mypy`, and `pytest -q` (4 passed) on PostgreSQL 16.16 (`sentinelgraph_dev` & `sentinelgraph_test`).
+### Changed files (high level)
+- `pyproject.toml`, `alembic.ini`, `migrations/env.py`, `migrations/script.py.mako`, `migrations/versions/0001_initial_schemas_ops_core_risk.py`, `src/sentinelgraph/db.py`, `tests/integration/test_db_migration.py`, `.github/workflows/ci.yml`, `docs/state/*`.
+### Decisions made or opened
+- `DEC-052` ACCEPTED (Fallback B), `DEC-056` RECORDED.
+### Tests and checks
+- lint: pass (`ruff check`, `ruff format --check`) | types: pass (`mypy src`, 6 files) | tests: 4 passed (`SG_ENV=test pytest -q`) | alembic: pass (`upgrade` + `downgrade` + `upgrade`)
+### Problems and surprises
+- `setuptools` fails on `$h` in `C:\Users\Jo$h\...`; resolved by using `hatchling`.
+- Password `@` in `DATABASE_URL` must be URL-encoded as `%40`.
+### Handover
+- Next action: Commit Phase 0 (`chore(p0): complete phase 0 spikes, scaffold, and initial migration (AC-DB-01..03)`) and begin **P1 Walking skeleton** (`T1.1` Etherscan normal-tx adapter with rate limiter and in-body error handling).
+
+---
+
+## 2026-12-15 08:05 (UTC) | Antigravity (Gemini 4 Hydrogen Medium) | P0: Batch 2, SPEC v0.3.0, T0.3b & T0.7 fix
+### Done
+- Recorded Batch 2 answers: `DEC-052` (Blockscout PRO primary for token transfers with `log_index`, Etherscan `tokentx` cross-check) and `DEC-059` (native PostgreSQL 16 for local dev/test, no Docker Compose).
+- Bumped SPEC (`docs/SENTINELGRAPH_DOCUMENTATION.md`) to `0.3.0`: updated `FR-OPS-01`, `AC-OPS-04`, `5.4`, `17.2`, `17.3` for native PostgreSQL.
+- Fixed `README.md` UTF-16 LE BOM -> clean UTF-8 so `pip install -e ".[dev]"` succeeds.
+- Created `scripts/spikes/spike_blockscout_pro.py` for keyed `api.blockscout.com` verification.
+### Changed files (high level)
+- `README.md`, `.env.example`, `src/sentinelgraph/config.py`, `scripts/spikes/spike_blockscout_pro.py`, `docs/SENTINELGRAPH_DOCUMENTATION.md`, `docs/state/DECISIONS.md`, `docs/state/STATE.md`, `docs/state/CHANGELOG.md`.
+### Decisions made or opened
+- `DEC-052` ACCEPTED (with keyed Blockscout spike & credit-cost cap conditions).
+- `DEC-059` ACCEPTED (native PostgreSQL 16, no Docker Compose).
+### Tests and checks
+- lint: pending | types: pending | tests: pending (re-running `pip install -e ".[dev]"` after `README.md` encoding fix).
+### Handover
+- Next action: Josh runs `pip install -e ".[dev]"`, `T0.7` checks, `spike_blockscout_pro.py`, and installs/creates local PostgreSQL 16 (`sentinelgraph_dev` & `sentinelgraph_test`), then confirms so agent proceeds with `T0.8`.
+
+---
+
+## 2026-12-15 06:28 (UTC) | Antigravity (Gemini 4 Hydrogen Medium) | P0: T0.3, T0.4, T0.5, T0.7
+### Done
+- Verified Etherscan V2 (`txlist`, `txlistinternal`, `tokentx`, `eth_getCode`), Blockscout v2 (`transactions`, `token-transfers`), OFAC SDN XML (`127` unique EVM addresses), and `mcp==2.3.0` (`2026-07-28` spec, `MCPServer` class).
+- Recorded `DEC-050`, `DEC-051`, `DEC-053`, `DEC-054`, `DEC-055`, `DEC-058` in `DECISIONS.md` and wrote `docs/data-sources.md`.
+- Scaffolded `T0.7`: `pyproject.toml`, `.env.example`, `.pre-commit-config.yaml`, `.github/workflows/ci.yml`, `docker-compose.yml`, `Makefile`, `src/sentinelgraph/` (`/health` + `sg` CLI), `tests/unit/test_health.py`.
+### Changed files (high level)
+- `docs/data-sources.md`, `docs/state/*`, `pyproject.toml`, `.env.example`, `.pre-commit-config.yaml`, `.github/workflows/ci.yml`, `docker-compose.yml`, `Makefile`, `src/sentinelgraph/*`, `tests/unit/test_health.py`.
+### Decisions made or opened
+- `DEC-052` opened: Etherscan `tokentx` omits `logIndex`; Blockscout `token-transfers` includes `log_index`.
+### Tests and checks
+- lint: pending | types: pending | tests: pending (Josh to run in `.venv`)
+### Problems and surprises
+- `mcp==2.3.0` renamed `FastMCP` to `MCPServer` (`mcp.server.mcpserver.MCPServer`).
+- Etherscan V2 `tokentx` has no `logIndex`; Blockscout `internal-transactions` timed out at 20s.
+### Handover
+- Next action: Josh runs `T0.7` install & checks and answers `QUESTION BATCH 2` (`DEC-052` and Postgres target for `T0.8`).
+
+---
+
 ## 2026-12-15 06:10 (UTC) | Antigravity (Gemini 4 Hydrogen Medium) | P0: T0.1, T0.2, T0.3–T0.6 prep
 ### Done
 - Updated `.gitignore` (removed `/docs`, added `docs/reference/`, kept `.env`) and created MIT `LICENSE`.

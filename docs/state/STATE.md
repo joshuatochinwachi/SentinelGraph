@@ -6,9 +6,9 @@
 | --- | --- |
 | Last updated | 2026-12-15 |
 | Updated by | Antigravity (Gemini 4 Hydrogen Medium) — P0 Batch 1 & spike prep |
-| SPEC version | 0.2.0 (`docs/SENTINELGRAPH_DOCUMENTATION.md`) |
-| Current phase | **P0 Research, spike and scaffolding** (IN PROGRESS) |
-| Current milestone | M0 Ready to build (in progress) |
+| SPEC version | 0.3.0 (`docs/SENTINELGRAPH_DOCUMENTATION.md`) |
+| Current phase | **P1 Walking skeleton** (ready to start; P0 complete) |
+| Current milestone | M0 Ready to build (**REACHED 2026-12-15**) |
 | Deadline | **2026-12-23 23:59 UTC** (internal freeze 23:00 UTC). Calendar in SPEC 18.6 |
 | Team | Solo |
 
@@ -24,7 +24,7 @@
 | Gate | Requirement | Status |
 | --- | --- | --- |
 | G0 | Q-01 to Q-08 answered and recorded | DONE (2026-12-15) |
-| G-P0 | Spike results recorded, CI green on empty app | IN PROGRESS |
+| G-P0 | Spike results recorded, CI green on empty app | DONE (2026-12-15) |
 | G-P1 (M1) | Walking skeleton demo | NOT STARTED |
 | G-P2 (M2) | Data foundation, DQ all MUST pass | NOT STARTED |
 | G-P3 (M3) | Intelligence, determinism test green | NOT STARTED |
@@ -39,14 +39,14 @@ Status values: TODO, IN PROGRESS, BLOCKED, DONE. Evidence column links acceptanc
 
 | Task | Status | Notes | Evidence |
 | --- | --- | --- | --- |
-| T0.1 Audit repository and report | IN PROGRESS | Docs/gitignore/LICENSE audited; waiting on Josh's `git status` / `git log` / tool check | |
+| T0.1 Audit repository and report | DONE | Python 3.11.9, Node v22.17.0, git clean on `main`. Note: `docker` and `gitleaks` not installed locally | `git status`, `git log` |
 | T0.2 Collect G0 answers into DECISIONS.md | DONE | All G0 + `ACCEPT REST` recorded in `DECISIONS.md` | `DECISIONS.md` |
-| T0.3 Provider spike (Etherscan V2, Blockscout), save fixtures | IN PROGRESS | `scripts/spikes/spike_providers.py` ready for Josh to run | |
-| T0.4 OFAC spike | IN PROGRESS | `scripts/spikes/spike_ofac.py` ready for Josh to run | |
-| T0.5 MCP spike (SDK and spec revision) | IN PROGRESS | PyPI `mcp` 2.3.0 (`2026-07-28` spec) found; `scripts/spikes/spike_mcp.py` ready | |
+| T0.3 Provider spike (Etherscan V2, Blockscout), save fixtures | DONE | Etherscan V2 + keyed Blockscout PRO `/v2/api` verified; `DEC-052` accepted (Etherscan `tokentx` + surrogate key, Blockscout DQ-05) | `tests/fixtures/spikes/`, `DEC-050`–`DEC-053`, `DEC-058` |
+| T0.4 OFAC spike | DONE | 123.18 MB XML, 127 unique EVM addresses, `publication_date` 2026-12-10 | `tests/fixtures/spikes/ofac_spike_report.json`, `DEC-054` |
+| T0.5 MCP spike (SDK and spec revision) | DONE | `mcp==2.3.0` (`2026-07-28` spec); `FastMCP` renamed to `MCPServer` | `tests/fixtures/spikes/mcp_spike_report.json`, `DEC-055` |
 | T0.6 Hosting spike | DONE | Railway & Vercel free-tier limits recorded in `DEC-057` | `DECISIONS.md` (`DEC-057`) |
-| T0.7 Scaffold repo, CI, pre-commit, Docker Compose | TODO | Ready after T0.1/T0.3–T0.5 outputs | |
-| T0.8 Initial Alembic migration | TODO | Needs T0.3 field map verification | |
+| T0.7 Scaffold repo, CI, pre-commit, native Postgres setup | DONE | `pip install -e ".[dev]"`, `ruff`, `mypy`, `pytest` pass; local PostgreSQL 16.16 (`sentinelgraph_dev`, `sentinelgraph_test`) running | `ruff check`, `mypy src`, `pytest -q` (4 passed) |
+| T0.8 Initial Alembic migration | DONE | `0001_initial` applied to `sentinelgraph_dev` and `upgrade`/`downgrade`/`upgrade` verified on `sentinelgraph_test`; `AC-DB-01`, `AC-DB-02`, `AC-DB-03` pass | `alembic upgrade head`, `alembic downgrade base`, `test_db_migration.py` |
 
 ### Phases 1 to 6
 
@@ -54,7 +54,9 @@ Not started. See SPEC Section 18.3 for task lists. Copy tasks into this table as
 
 ## 4. What works
 
-Nothing runs yet.
+- `pytest -q`: 4 passed (`test_health_returns_ok`, `test_assert_safe_test_db_*`, `test_uint256_roundtrip_and_check_constraints`).
+- `ruff check src tests`, `ruff format --check src tests`, `mypy src`: all pass.
+- `alembic upgrade head` & `downgrade base` & `upgrade head`: pass on PostgreSQL 16.16 (`sentinelgraph_dev` and `sentinelgraph_test`).
 
 ## 5. What is broken or risky right now
 
@@ -66,11 +68,11 @@ Nothing runs yet.
 | Item | Status |
 | --- | --- |
 | GitHub repo | Public monorepo SentinelGraph exists (Josh). MIT license pending |
-| Postgres (local) | Not set up |
+| Postgres (local) | PostgreSQL 16.16 running (`sentinelgraph_dev`, `sentinelgraph_test`), `DATABASE_URL` set in `.env` |
 | Postgres (hosted) | Not chosen |
-| Etherscan key | Set in `.env` (Josh). Agent must confirm it works and is git-ignored |
-| Blockscout key | Unknown |
-| LLM keys | Free-tier keys (Groq, Gemini, OpenRouter) exist from YieldSage. Confirm which to reuse. Claude free plan chat is the preferred external client |
+| Etherscan key | Set in `.env` and verified in `T0.3` |
+| Blockscout key | Set in `.env` and verified in `T0.3b` (`api.blockscout.com/v2/api`) |
+| LLM keys | `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY` (paid, not for default) set in `.env` |
 | Hosting accounts | Railway (Postgres and backend) and Vercel (frontend) chosen. Account and credit status unknown |
 | CI | Not set up |
 

@@ -5,14 +5,15 @@ Analytic Sages Data Engineering Capstone, Project 06 (AI-Native Financial Intell
 
 | Field | Value |
 | --- | --- |
-| Document version | 0.2.0 (draft) |
+| Document version | 0.3.0 (draft) |
 | Date | 2026-12-15 |
 | Owner | Joshua Tochukwu Nwachukwu |
-| Status | DRAFT. Phase 0 may start now. Nothing past Phase 0 may start until the G0 questions in Section 20 are answered |
+| Status | DRAFT. Phase 0 in progress. |
 | Lives at | `docs/SENTINELGRAPH_DOCUMENTATION.md` |
 | Companions | `docs/state/AGENT_RULES.md`, `docs/state/STATE.md`, `docs/state/DECISIONS.md`, `docs/state/CHANGELOG.md` |
 | Source brief | `DATA_ENGINEERING_CAPSTONE_PROJECTS.md` (Analytic Sages), Project 06 |
 | Revision 0.2.0 (2026-12-15) | G0 answers recorded (Section 20.7). Deadline 2026-12-23. Frontend is Next.js on Vercel. LLM plan changed (Sections 12.7 and 12.8). Eight-day calendar added (18.6) |
+| Revision 0.3.0 (2026-12-15) | Removed Docker Compose requirement; local dev uses native PostgreSQL 16 (`sentinelgraph_dev` and `sentinelgraph_test`) and CI uses a GitHub Actions Postgres service (FR-OPS-01, AC-OPS-04, 5.4, 17.2, 17.3) |
 
 ---
 
@@ -381,7 +382,7 @@ The brief states projects are judged on engineering quality, **not visual appear
 | FR-UI-04 | Methodology and limitations page | MUST |
 | FR-UI-05 | Graph visualisation | SHOULD |
 | FR-UI-06 | System status page (freshness, coverage, DQ) | SHOULD |
-| FR-OPS-01 | One-command local environment (Docker Compose) | MUST |
+| FR-OPS-01 | Documented local setup with native PostgreSQL (`sentinelgraph_dev` and `sentinelgraph_test`) | MUST |
 | FR-OPS-02 | Deployed demo environment | MUST |
 | FR-OPS-03 | CI: lint, type-check, tests, secret scan | MUST |
 | FR-OPS-04 | Structured logging with request IDs and run IDs | MUST |
@@ -581,7 +582,6 @@ sentinelgraph/
   README.md
   Makefile
   pyproject.toml
-  docker-compose.yml
   .env.example
   .gitignore
   .pre-commit-config.yaml
@@ -2022,14 +2022,14 @@ All configuration comes from environment variables with defaults only where safe
 
 | Env | Purpose | Notes |
 | --- | --- | --- |
-| local | Developer machine | Docker Compose: Postgres, API, MCP, worker, web |
-| test | CI | Ephemeral Postgres, recorded fixtures, no live provider calls unless marked |
+| local | Developer machine | Native PostgreSQL 16 (`sentinelgraph_dev`), local Python `.venv` (API, MCP, CLI/worker), Next.js dev server |
+| test | Local / CI | Dedicated `sentinelgraph_test` database with `SG_ENV=test` (guarded against other DBs); GitHub Actions Postgres 16 service in CI |
 | staging (COULD) | Pre-demo rehearsal | Same as prod with a separate DB |
 | prod (demo) | The reachable demo | Per Q-06 |
 
-### 17.3 Docker Compose and Makefile
+### 17.3 Local Setup and Makefile
 
-`docker-compose.yml` services: `db`, `migrate` (one-shot), `api`, `mcp`, `worker`, `web` (optional in dev). Makefile targets (agent may refine): `make setup`, `make up`, `make down`, `make migrate`, `make seed`, `make ingest-demo`, `make dbt`, `make test`, `make lint`, `make e2e`, `make golden`.
+Local development uses native PostgreSQL 16 (`sentinelgraph_dev` for dev, `sentinelgraph_test` for tests with `SG_ENV=test`) and a Python `.venv`, without Docker Compose. Deployment to Railway uses Railway's own builder (no `Dockerfile` unless Railway requires one). Makefile targets (agent may refine): `make setup`, `make migrate`, `make seed`, `make ingest-demo`, `make dbt`, `make test`, `make lint`, `make check`.
 
 ### 17.4 Deployment `[PROPOSED]` (Q-06)
 
@@ -2458,7 +2458,7 @@ Each criterion is testable. The agent records evidence (test name, command outpu
 | AC-OPS-01 | Repository on GitHub with no secrets in history (gitleaks clean) |
 | AC-OPS-02 | A deployed URL for the UI and API (and MCP endpoint) is reachable and the demo works there |
 | AC-OPS-03 | CI passes: lint, types, tests, dbt, secret scan, audit |
-| AC-OPS-04 | Fresh clone plus `.env` plus README steps yields a running local system |
+| AC-OPS-04 | Fresh clone plus `.env` plus documented native PostgreSQL setup steps yields a running local system |
 | AC-OPS-05 | Scheduled refresh runs and its result appears on the status page |
 | AC-DOC-01 | Architecture diagram exported and committed |
 | AC-DOC-02 | README, `data-sources.md`, `data-model.md`, `methodology.md`, `MCP_CONNECT.md` exist and were verified by following them |

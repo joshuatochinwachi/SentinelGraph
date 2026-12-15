@@ -1,0 +1,114 @@
+{
+  "url": "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN_ADVANCED.XML",
+  "bytes": 129168826,
+  "sha256": "6bd2972b60f5a2c606e533641d130f490489f2c2197e5cbf95f88132c0f1d418",
+  "publication_date": "2026-12-10",
+  "total_digital_currency_features": 1082,
+  "top_tickers": [
+    [
+      "XBT",
+      534
+    ],
+    [
+      "TRX",
+      273
+    ],
+    [
+      "ETH",
+      124
+    ],
+    [
+      "USDT",
+      94
+    ],
+    [
+      "LTC",
+      14
+    ],
+    [
+      "XMR",
+      11
+    ],
+    [
+      "BCH",
+      7
+    ],
+    [
+      "DASH",
+      5
+    ],
+    [
+      "ZEC",
+      4
+    ],
+    [
+      "SOL",
+      4
+    ],
+    [
+      "USDC",
+      2
+    ],
+    [
+      "DOGE",
+      2
+    ],
+    [
+      "ETC",
+      1
+    ],
+    [
+      "BTG",
+      1
+    ],
+    [
+      "BSV",
+      1
+    ]
+  ],
+  "unique_evm_addresses": 127,
+  "evm_addresses_with_multiple_tickers": 9,
+  "evm_addresses_with_date_from": 0,
+  "sample_evm_records": [
+    {
+      "address": "0x252a8bd2319d8a555b872990601221b3a2053bce",
+      "party_ref": "24003",
+      "tickers": [
+        "ETH"
+      ],
+      "date_from": null
+    },
+    {
+      "address": "0x1cab8177ace78b1b6b1c393371f4f2dcae40cbeb",
+      "party_ref": "24003",
+      "tickers": [
+        "ETH"
+      ],
+      "date_from": null
+    },
+    {
+      "address": "0x6fac4d18c912343bf86fa7049364dd4e424ab9c0",
+      "party_ref": "24003",
+      "tickers": [
+        "ETH"
+      ],
+      "date_from": null
+    },
+    {
+      "address": "0xa40cfbfc8534ffc84e20a7d8bbc3729b26a35f6f",
+      "party_ref": "24003",
+      "tickers": [
+        "ETH"
+      ],
+      "date_from": null
+    },
+    {
+      "address": "0x7f03679b56d8772530efa516b58bb83d4829e881",
+      "party_ref": "24003",
+      "tickers": [
+        "ETH"
+      ],
+      "date_from": null
+    }
+  ]
+}
