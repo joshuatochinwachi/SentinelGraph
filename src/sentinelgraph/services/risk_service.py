@@ -1,22 +1,26 @@
-"""Shared status and R-04 risk scoring service (T1.7)."""
+"""Shared service layer for status, WalletWindow loading, and Phase 3 scoring (T1.7, T3.7)."""
 
 from __future__ import annotations
 
 import json
 import uuid
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 from sqlalchemy import Connection, text
 
-from sentinelgraph.engine.r04 import (
+from sentinelgraph.engine.models import (
     DISC_01_TEXT,
-    LabelMatchInput,
+    ActivityEventRecord,
+    LabelMatchRecord,
+    MovementRecord,
     ScoringResult,
+    WalletWindow,
     load_ruleset,
-    score_wallet_r04,
 )
+from sentinelgraph.engine.scoring import score_wallet
 from sentinelgraph.normalize.tx_normalizer import normalize_address
 
 
@@ -96,6 +100,221 @@ def get_system_status(conn: Connection) -> dict[str, Any]:
     }
 
 
+def load_wallet_window(
+    conn: Connection,
+    *,
+    address: str,
+    chain_id: int = 1,
+    window_days: int = 90,
+) -> WalletWindow:
+    """Load a pure WalletWindow bundle from PostgreSQL marts and core."""
+    addr = address.lower()
+    now = datetime.now(UTC)
+    window_start = now - timedelta(days=window_days)
+    baseline_start = window_start - timedelta(days=window_days)
+
+    cov_rows = conn.execute(
+        text(
+            """
+            SELECT status, truncated, from_block, to_block, provider, record_type, record_count
+            FROM ops.wallet_ingestion_coverage
+            WHERE chain_id = :chain_id AND address = :addr
+            ORDER BY recorded_at DESC
+            """
+        ),
+        {"chain_id": chain_id, "addr": addr},
+    ).fetchall()
+
+    if not cov_rows:
+        coverage_status = "NONE"
+        truncated = False
+        as_of_block = None
+        covered_range = None
+        providers: list[str] = []
+        feed_counts: dict[str, int] = {}
+    else:
+        statuses = {r[0] for r in cov_rows}
+        truncated = any(bool(r[1]) for r in cov_rows) or "TRUNCATED" in statuses
+        if truncated:
+            coverage_status = "TRUNCATED"
+        elif "PARTIAL" in statuses or "FAILED" in statuses:
+            coverage_status = "PARTIAL"
+        else:
+            coverage_status = "COMPLETE"
+        as_of_block = max(int(r[3]) for r in cov_rows)
+        covered_range = (min(int(r[2]) for r in cov_rows), as_of_block)
+        providers = sorted({str(r[4]) for r in cov_rows})
+        feed_counts = {}
+        for r in cov_rows:
+            rt = str(r[5])
+            feed_counts[rt] = feed_counts.get(rt, 0) + int(r[6])
+
+    addr_row = conn.execute(
+        text(
+            """
+            SELECT address_kind, entity_class
+            FROM core.addresses
+            WHERE chain_id = :cid AND address = :addr
+            """
+        ),
+        {"cid": chain_id, "addr": addr},
+    ).fetchone()
+    address_kind = str(addr_row[0]) if addr_row else "UNKNOWN"
+    entity_class = str(addr_row[1]) if addr_row else "NONE"
+
+    self_lbl_rows = conn.execute(
+        text(
+            """
+            SELECT al.label_type, al.label_value, ls.name
+            FROM core.address_labels al
+            JOIN core.label_sources ls ON ls.source_id = al.source_id
+            WHERE al.address = :addr AND al.is_active = TRUE AND ls.is_current = TRUE
+            """
+        ),
+        {"addr": addr},
+    ).fetchall()
+    self_labels = [{"label_type": r[0], "label_value": r[1], "source": r[2]} for r in self_lbl_rows]
+
+    def _fetch_movements(t_from: datetime, t_to: datetime) -> list[MovementRecord]:
+        mrows = conn.execute(
+            text(
+                """
+                SELECT movement_id, chain_id, tx_hash, movement_kind, trace_ref,
+                       from_address, to_address, asset_id, asset_class,
+                       amount_raw, amount_decimal, usd_equiv, block_number, block_time
+                FROM marts.int_value_movements
+                WHERE chain_id = :cid
+                  AND block_time >= :tfrom AND block_time <= :tto
+                  AND (from_address = :addr OR to_address = :addr)
+                ORDER BY block_time ASC, tx_hash ASC, movement_id ASC
+                """
+            ),
+            {"cid": chain_id, "tfrom": t_from, "tto": t_to, "addr": addr},
+        ).fetchall()
+        return [
+            MovementRecord(
+                movement_id=str(r[0]),
+                chain_id=int(r[1]),
+                tx_hash=str(r[2]),
+                movement_kind=str(r[3]),
+                trace_ref=r[4],
+                from_address=str(r[5]),
+                to_address=str(r[6]),
+                asset_id=int(r[7]) if r[7] is not None else None,
+                asset_class=str(r[8]),
+                amount_raw=Decimal(r[9]),
+                amount_decimal=Decimal(r[10]) if r[10] is not None else None,
+                usd_equiv=Decimal(r[11]) if r[11] is not None else None,
+                block_number=int(r[12]),
+                block_time=r[13],
+            )
+            for r in mrows
+        ]
+
+    def _fetch_events(t_from: datetime, t_to: datetime) -> list[ActivityEventRecord]:
+        erows = conn.execute(
+            text(
+                """
+                SELECT chain_id, wallet, tx_hash, block_time, is_initiator, is_recipient, is_failed
+                FROM marts.int_activity_events
+                WHERE chain_id = :cid AND wallet = :addr
+                  AND block_time >= :tfrom AND block_time <= :tto
+                ORDER BY block_time ASC, tx_hash ASC
+                """
+            ),
+            {"cid": chain_id, "addr": addr, "tfrom": t_from, "tto": t_to},
+        ).fetchall()
+        return [
+            ActivityEventRecord(
+                chain_id=int(r[0]),
+                wallet=str(r[1]),
+                tx_hash=str(r[2]),
+                block_time=r[3],
+                is_initiator=bool(r[4]),
+                is_recipient=bool(r[5]),
+                is_failed=bool(r[6]),
+            )
+            for r in erows
+        ]
+
+    movements = _fetch_movements(window_start, now)
+    baseline_movements = _fetch_movements(baseline_start, window_start)
+    events = _fetch_events(window_start, now)
+    baseline_events = _fetch_events(baseline_start, window_start)
+
+    match_rows = conn.execute(
+        text(
+            """
+            SELECT movement_id, chain_id, tx_hash, block_number, block_time,
+                   from_address, to_address, amount_decimal::text,
+                   matched_side, labelled_address, label_type,
+                   label_source_name, label_published_at::text, listed_at::text
+            FROM marts.mart_label_matches
+            WHERE chain_id = :cid
+              AND block_time >= :wstart
+              AND (from_address = :addr OR to_address = :addr)
+            ORDER BY block_number ASC, tx_hash ASC
+            """
+        ),
+        {"cid": chain_id, "wstart": window_start, "addr": addr},
+    ).fetchall()
+    matches = [
+        LabelMatchRecord(
+            movement_id=str(r[0]),
+            chain_id=int(r[1]),
+            tx_hash=str(r[2]),
+            block_number=int(r[3]),
+            block_time=r[4],
+            from_address=str(r[5]),
+            to_address=str(r[6]),
+            amount_decimal=str(r[7] or "0"),
+            matched_side=str(r[8]),
+            labelled_address=str(r[9]),
+            label_type=str(r[10]),
+            label_source_name=str(r[11]),
+            label_published_at=r[12],
+            listed_at=r[13],
+        )
+        for r in match_rows
+    ]
+
+    sanctioned_rows = conn.execute(
+        text(
+            """
+            SELECT DISTINCT al.address
+            FROM core.address_labels al
+            JOIN core.label_sources ls ON ls.source_id = al.source_id
+            WHERE al.label_type = 'SANCTIONED' AND al.is_active = TRUE AND ls.is_current = TRUE
+            """
+        )
+    ).fetchall()
+    sanctioned_set = {str(r[0]) for r in sanctioned_rows}
+
+    return WalletWindow(
+        chain_id=chain_id,
+        address=addr,
+        window_start=window_start,
+        window_end=now,
+        window_days=window_days,
+        as_of_block=as_of_block,
+        data_as_of=now,
+        coverage_status=coverage_status,
+        truncated=truncated,
+        address_kind=address_kind,
+        entity_class=entity_class,
+        self_labels=self_labels,
+        movements=movements,
+        baseline_movements=baseline_movements,
+        activity_events=events,
+        baseline_events=baseline_events,
+        label_matches=matches,
+        sanctioned_addresses=sanctioned_set,
+        providers=providers,
+        feed_counts=feed_counts,
+        covered_block_range=covered_range,
+    )
+
+
 def compute_and_store_r04_score(
     conn: Connection,
     *,
@@ -104,7 +323,7 @@ def compute_and_store_r04_score(
     chain_id: int = 1,
     window_days: int = 90,
 ) -> ScoringResult:
-    """Compute R-04 score from DB marts/core and persist to risk.* tables."""
+    """Compute full Phase 3 score (R-01..R-07) and persist to risk.* tables."""
     addr = normalize_address(address)
     if addr is None:
         raise ValueError(f"Invalid address: {address}")
@@ -123,102 +342,19 @@ def compute_and_store_r04_score(
         {"ver": ruleset_version, "sha": ruleset_sha, "cfg": json.dumps(ruleset)},
     )
 
-    cov_rows = conn.execute(
-        text(
-            """
-            SELECT status, truncated, to_block
-            FROM ops.wallet_ingestion_coverage
-            WHERE chain_id = :chain_id AND address = :addr
-            ORDER BY recorded_at DESC
-            """
-        ),
-        {"chain_id": chain_id, "addr": addr},
-    ).fetchall()
-
-    if not cov_rows:
-        coverage_status = "NONE"
-        as_of_block = None
-    else:
-        statuses = {r[0] for r in cov_rows}
-        if any(r[1] for r in cov_rows) or "TRUNCATED" in statuses:
-            coverage_status = "TRUNCATED"
-        elif "PARTIAL" in statuses or "FAILED" in statuses:
-            coverage_status = "PARTIAL"
-        else:
-            coverage_status = "COMPLETE"
-        as_of_block = max(int(r[2]) for r in cov_rows)
-
-    now = datetime.now(UTC)
-    window_start = now - timedelta(days=window_days)
-
-    movement_count = int(
-        conn.execute(
-            text(
-                """
-                SELECT count(*)
-                FROM marts.int_value_movements
-                WHERE chain_id = :chain_id
-                  AND block_time >= :wstart
-                  AND (from_address = :addr OR to_address = :addr)
-                """
-            ),
-            {"chain_id": chain_id, "wstart": window_start, "addr": addr},
-        ).scalar_one()
+    window = load_wallet_window(
+        conn,
+        address=addr,
+        chain_id=chain_id,
+        window_days=window_days,
     )
-
-    match_rows = conn.execute(
-        text(
-            """
-            SELECT
-              movement_id, chain_id, tx_hash, block_number, block_time,
-              from_address, to_address, amount_decimal::text,
-              matched_side, labelled_address, label_type,
-              label_source_name, label_published_at::text
-            FROM marts.mart_label_matches
-            WHERE chain_id = :chain_id
-              AND block_time >= :wstart
-              AND (from_address = :addr OR to_address = :addr)
-            ORDER BY block_number ASC, tx_hash ASC
-            """
-        ),
-        {"chain_id": chain_id, "wstart": window_start, "addr": addr},
-    ).fetchall()
-
-    matches = [
-        LabelMatchInput(
-            movement_id=str(r[0]),
-            chain_id=int(r[1]),
-            tx_hash=str(r[2]),
-            block_number=int(r[3]),
-            block_time_iso=r[4].isoformat(),
-            from_address=str(r[5]),
-            to_address=str(r[6]),
-            amount_decimal=str(r[7]),
-            matched_side=str(r[8]),
-            labelled_address=str(r[9]),
-            label_type=str(r[10]),
-            label_source_name=str(r[11]),
-            label_published_at=r[12],
-        )
-        for r in match_rows
-    ]
-
     label_source_ids = [
         int(r[0])
         for r in conn.execute(
             text("SELECT source_id FROM core.label_sources WHERE is_current = TRUE")
         ).fetchall()
     ]
-
-    result = score_wallet_r04(
-        chain_id=chain_id,
-        address=addr,
-        movement_count=movement_count,
-        coverage_status=coverage_status,
-        label_matches=matches,
-        ruleset=ruleset,
-        label_source_ids=label_source_ids,
-    )
+    result = score_wallet(window, ruleset, label_source_ids=label_source_ids)
 
     run_id = uuid.uuid4()
     conn.execute(
@@ -240,9 +376,9 @@ def compute_and_store_r04_score(
             "run_id": str(run_id),
             "chain_id": chain_id,
             "addr": addr,
-            "wstart": window_start,
-            "wend": now,
-            "as_of_block": as_of_block,
+            "wstart": window.window_start,
+            "wend": window.window_end,
+            "as_of_block": window.as_of_block,
             "rver": result.ruleset_version,
             "ls_ids": label_source_ids,
             "cov": result.coverage_status,
@@ -290,11 +426,11 @@ def compute_and_store_r04_score(
                     """
                     INSERT INTO risk.finding_evidence (
                       finding_id, evidence_type, evidence_kind, chain_id,
-                      tx_hash, address_from, address_to, amount_display, block_time
+                      tx_hash, trace_ref, address_from, address_to, amount_display, block_time
                     )
                     VALUES (
                       :fid, :etype, :ekind, :cid,
-                      :tx_hash, :afrom, :ato, :amt, :btime
+                      :tx_hash, :trace_ref, :afrom, :ato, :amt, :btime
                     )
                     """
                 ),
@@ -304,6 +440,7 @@ def compute_and_store_r04_score(
                     "ekind": ev.evidence_kind,
                     "cid": ev.chain_id,
                     "tx_hash": ev.tx_hash,
+                    "trace_ref": ev.trace_ref,
                     "afrom": ev.address_from,
                     "ato": ev.address_to,
                     "amt": ev.amount_display,

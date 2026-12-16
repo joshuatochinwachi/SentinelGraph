@@ -203,8 +203,7 @@ def ingest_wallet_feed_resumable(
         # If response hit page_size and range can be split, bisect adaptively
         # unless this page alone would already reach max_records_per_wallet.
         would_hit_cap = (
-            existing_count + total_fetched + rec_count >= max_records_per_wallet
-            and rec_count > 0
+            existing_count + total_fetched + rec_count >= max_records_per_wallet and rec_count > 0
         )
         if rec_count >= page_size and blk_start < blk_end and not would_hit_cap:
             mid = (blk_start + blk_end) // 2

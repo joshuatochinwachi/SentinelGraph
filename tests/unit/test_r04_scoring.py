@@ -61,8 +61,8 @@ def test_r04_positive_and_determinism() -> None:
         label_source_ids=[1],
     )
 
-    assert r1.band == "ELEVATED"
-    assert r1.score == Decimal("45.00")
+    assert r1.band == "HIGH"
+    assert r1.score == Decimal("60.00")
     assert len(r1.findings) == 1
     assert len(r1.findings[0].evidence) == 2
     assert r1.output_hash == r2.output_hash

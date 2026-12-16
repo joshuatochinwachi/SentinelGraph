@@ -212,7 +212,6 @@ def ingest_watchlist_cmd(
     ) as client:
         latest_block = client.fetch_latest_block(settings.default_chain_id)
         safe_to = compute_safe_to_block(latest_block, settings.finality_buffer_blocks)
-        from_blk = max(0, safe_to - block_lookback)
 
         out: list[dict[str, object]] = []
         for idx, item in enumerate(items, start=1):
@@ -274,3 +273,39 @@ def ingest_watchlist_cmd(
                 finish_ingestion_run(conn, run_id, "SUCCEEDED", feed_stats)
                 out.append({"address": addr, "feeds": feed_stats})
     typer.echo(json.dumps({"safe_to_block": safe_to, "wallets": len(out)}, indent=2))
+
+
+@app.command("calibrate")
+def calibrate_cmd(
+    watchlist_path: Path = Path("config/watchlist.yaml"),
+    window_days: int = 90,
+) -> None:
+    """Score all watchlist wallets and print rule hit-rate calibration table (T3.7)."""
+    settings = get_settings()
+    data = yaml.safe_load(watchlist_path.read_text(encoding="utf-8")) or {}
+    items = data.get("watchlist", [])
+    engine = create_db_engine(settings.database_url)
+    rows: list[dict[str, object]] = []
+    with engine.begin() as conn:
+        for item in items:
+            addr = normalize_address(str(item["address"]))
+            if not addr:
+                continue
+            res = compute_and_store_r04_score(
+                conn,
+                address=addr,
+                ruleset_path=Path(settings.ruleset_path),
+                chain_id=settings.default_chain_id,
+                window_days=window_days,
+            )
+            rows.append(
+                {
+                    "address": addr,
+                    "group": item.get("group", ""),
+                    "band": res.band,
+                    "score": str(res.score) if res.score is not None else None,
+                    "movements": res.movement_count,
+                    "rules_fired": [f.rule_id for f in res.findings],
+                }
+            )
+    typer.echo(json.dumps(rows, indent=2))

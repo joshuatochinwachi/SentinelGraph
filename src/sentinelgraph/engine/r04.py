@@ -109,14 +109,13 @@ def _canonical_hash(obj: Any) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
-def _band_for_score(score: Decimal, bands: dict[str, Any]) -> str:
+def _band_for_score(score: Decimal, ruleset: dict[str, Any]) -> str:
     val = float(score)
-    if val <= float(bands["low_max"]):
-        return "LOW"
-    if val <= float(bands["moderate_max"]):
-        return "MODERATE"
-    if val <= float(bands["elevated_max"]):
-        return "ELEVATED"
+    bands = ruleset["scoring"]["bands"]
+    for band_name in ("LOW", "MODERATE", "ELEVATED", "HIGH"):
+        lo, hi = bands[band_name]
+        if float(lo) <= val < float(hi):
+            return band_name
     return "HIGH"
 
 
@@ -139,14 +138,14 @@ def evaluate_r04(
 
     r04_cfg = ruleset["rules"]["R-04"]
     base_weight = Decimal(str(r04_cfg["base_weight"]))
-    max_contrib = Decimal(str(r04_cfg["max_contribution"]))
-    confidence = str(r04_cfg["confidence"])
-    mult = Decimal(str(ruleset["confidence_multiplier"][confidence]))
+    max_contrib = Decimal(str(r04_cfg.get("rule_cap", base_weight)))
+    confidence = "HIGH"
+    mult = Decimal(str(ruleset["scoring"]["confidence_multiplier"][confidence]))
 
     raw_contrib = (base_weight * mult).quantize(Decimal("0.01"))
     contribution = min(raw_contrib, max_contrib)
 
-    cap = int(r04_cfg.get("max_evidence_rows", 20))
+    cap = int(ruleset["global"].get("evidence_cap_per_finding", 25))
     evidence = [
         EvidenceItem(
             evidence_type="TRANSACTION",
@@ -208,7 +207,7 @@ def score_wallet_r04(
     """Compute minimal Phase 1 deterministic score using R-04 only."""
     addr = address.lower()
     ruleset_version = str(ruleset["ruleset_version"])
-    min_movements = int(ruleset.get("min_activity_movements", 10))
+    min_movements = int(ruleset["global"].get("min_activity_movements", 10))
 
     sorted_matches = sorted(
         label_matches,
@@ -235,7 +234,7 @@ def score_wallet_r04(
         findings = [r04] if r04 is not None else []
         total = sum((f.score_contribution for f in findings), Decimal("0.00"))
         score = min(total, Decimal("100.00")).quantize(Decimal("0.01"))
-        band = _band_for_score(score, ruleset["bands"])
+        band = _band_for_score(score, ruleset)
 
     output_hash = _canonical_hash(
         {

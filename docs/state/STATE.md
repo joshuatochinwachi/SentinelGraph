@@ -7,8 +7,8 @@
 | Last updated | 2026-12-16 |
 | Updated by | Antigravity (Gemini 4 Hydrogen Medium) — Phase 1 Walking Skeleton (G-P1 / M1) |
 | SPEC version | 0.3.0 (`docs/SENTINELGRAPH_DOCUMENTATION.md`) |
-| Current phase | **P3 Intelligence engine** (ready to start; P2 data foundation complete) |
-| Current milestone | M2 Data foundation (**REACHED 2026-12-16**) |
+| Current phase | **P4 API, MCP and AI integration** (ready to start; P3 intelligence engine complete) |
+| Current milestone | M3 Intelligence (**REACHED 2026-12-16**) |
 | Deadline | **2026-12-23 23:59 UTC** (internal freeze 23:00 UTC). Calendar in SPEC 18.6 |
 | Team | Solo |
 
@@ -27,7 +27,7 @@
 | G-P0 | Spike results recorded, CI green on empty app | DONE (2026-12-15) |
 | G-P1 (M1) | Walking skeleton demo | DONE (2026-12-16) |
 | G-P2 (M2) | Data foundation, DQ all MUST pass | DONE (2026-12-16) |
-| G-P3 (M3) | Intelligence, determinism test green | NOT STARTED |
+| G-P3 (M3) | Intelligence, determinism test green | DONE (2026-12-16) |
 | G-P4 (M4) | API, MCP, AI, golden harness | NOT STARTED |
 | G-P6 (M5) | Deploy, docs, rehearsal | NOT STARTED |
 
@@ -54,11 +54,10 @@ Not started. See SPEC Section 18.3 for task lists. Copy tasks into this table as
 
 ## 4. What works
 
-- `pytest -q`: 30 passed (unit + integration against `sentinelgraph_test`).
-- `ruff check src tests`, `ruff format --check src tests`, `mypy src`: all pass (26 source files).
-- `dbt build --target dev`: `PASS=23 WARN=0 ERROR=0` (7 models, 16 tests; `mart_wallet_daily_activity` 2,466 rows, `mart_counterparty_stats` 3,474 rows, `mart_label_matches` 1 row).
-- `sg ingest-watchlist`: 12 real mainnet wallets ingested up to `safe_to_block=26641326`.
-- `sg dq`: 12 checks persisted (`DQ-01`..`DQ-09`, `DQ-11`, `DQ-12` PASS; `DQ-10` WARN on 9 high-volume truncated rows).
+- `pytest -q`: 34 passed (unit + integration against `sentinelgraph_test`).
+- `ruff check src tests`, `ruff format --check src tests`, `mypy src`: all pass (32 source files).
+- Intelligence engine (`M-01`..`M-18`, `R-01`..`R-07`, NetworkX ego/hub/path/common-counterparty graph, SPEC 9.6 scoring + `explain.py`) unit-tested with determinism hash and banned-vocabulary scan.
+- `sg calibrate` ran across all 12 real watchlist wallets: `vitalik.eth` (654 movs, `LOW 4.50`), 4 high-volume contracts excluded (`INSUFFICIENT_DATA`, 0 false positives), `0xdead` truncated (`INSUFFICIENT_DATA`).
 
 ## 5. What is broken or risky right now
 

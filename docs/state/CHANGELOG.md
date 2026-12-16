@@ -22,6 +22,24 @@ Entry format:
 
 ---
 
+## 2026-12-16 07:53 (UTC) | Antigravity (Gemini 4 Hydrogen Medium) | P3: T3.1–T3.7 (Gate G-P3 / M3 REACHED)
+### Done
+- Implemented `T3.1`–`T3.2`: `models.py` (`WalletWindow`, `load_ruleset`, `load_banned_vocabulary`), `profile.py` (`M-01`..`M-18`), and full Appendix E `config/ruleset.yaml` (`2026.12.0`).
+- Implemented `T3.3`–`T3.5`: `rules.py` (`R-01`..`R-07` with skip conditions, evidence rows, and neutral limitations) and `graph.py` (NetworkX ego graph, hub exclusion, `OBSERVED` edges, `INFERRED` connected groups, common counterparties, bounded paths).
+- Implemented `T3.6`–`T3.7`: `scoring.py` (SPEC 9.6 formula + canonical `input_hash`/`output_hash`), `explain.py`, wired `WalletWindow` into `risk_service.py`, and ran `sg calibrate` across all 12 watchlist wallets.
+### Changed files (high level)
+- `config/ruleset.yaml`, `src/sentinelgraph/engine/{models,profile,rules,graph,scoring,explain}.py`, `src/sentinelgraph/services/risk_service.py`, `src/sentinelgraph/cli.py`, `tests/unit/test_p3_engine.py`, `docs/state/*`.
+### Decisions made or opened
+- None (Appendix E defaults kept as baseline per `DEC-028`).
+### Tests and checks
+- lint: pass | types: pass (`mypy src`, 32 files) | tests: 34 passed (`SG_ENV=test pytest -q`) | live calibration: 12 wallets scored
+### Problems and surprises
+- Recent 200k-block window (~27 days) has 0–1 movements for the 6 OFAC-listed addresses (dormant), while `vitalik.eth` (654 movs -> `LOW 4.50`) and 4 high-volume controls (`INSUFFICIENT_DATA`, 0 false positives) behaved as designed.
+### Handover
+- Next action: Commit Phase 3 (`feat(p3): complete deterministic intelligence engine and calibration (G-P3 / M3)`) and begin **P4 API, MCP and AI integration** (`T4.1`–`T4.7`).
+
+---
+
 ## 2026-12-16 07:36 (UTC) | Antigravity (Gemini 4 Hydrogen Medium) | P2: T2.1–T2.8 (Gate G-P2 / M2 REACHED)
 ### Done
 - Implemented `T2.1`–`T2.4`: `txlistinternal`, `tokentx`, `eth_getCode` EOA/CONTRACT detection, `core.assets` with verified `config/stablecoins.yaml` (USDC, USDT, DAI), `DEC-052` deterministic surrogate keys, resumable gap/bisection/finality-buffer planner (`planner.py`), and keyed Blockscout PRO `DQ-05` reconciliation (`blockscout.py`).

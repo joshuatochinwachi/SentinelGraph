@@ -1,22 +1,113 @@
 ruleset_version: "2026.12.0"
-min_activity_movements: 10
-
-bands:
-  low_max: 14.99
-  moderate_max: 34.99
-  elevated_max: 59.99
-
-confidence_multiplier:
-  LOW: 0.5
-  MEDIUM: 0.75
-  HIGH: 1.0
-
+global:
+  default_window_days: 90
+  baseline_days: 90
+  min_activity_movements: 10
+  stablecoin_usd_per_unit: 1.00
+  hub_degree_cap: 1000
+  disclaimer_id: DISC-01
+  evidence_cap_per_finding: 25
+scoring:
+  confidence_multiplier:
+    HIGH: 1.0
+    MEDIUM: 0.6
+    LOW: 0.3
+  recurrence:
+    base: 0.5
+    step: 0.1
+    max: 1.0
+  total_cap: 100
+  bands:
+    LOW: [0, 15]
+    MODERATE: [15, 35]
+    ELEVATED: [35, 60]
+    HIGH: [60, 100.01]
 rules:
+  R-01:
+    enabled: true
+    base_weight: 30
+    rule_cap: 30
+    severity: MEDIUM
+    params:
+      min_value_native_eth: 1.0
+      min_value_stable_usd: 1000
+      max_hold_minutes: 60
+      forward_fraction: 0.90
+      max_retained_fraction: 0.20
+      min_occurrences: 3
+      high_confidence_occurrences: 9
+  R-02:
+    enabled: true
+    base_weight: 15
+    rule_cap: 15
+    severity: LOW
+    params:
+      burst_window_minutes: 60
+      burst_min_tx: 30
+      daily_floor: 50
+      mad_multiplier_k: 6
+      min_baseline_days: 14
+  R-03:
+    enabled: true
+    base_weight: 15
+    rule_cap: 15
+    severity: LOW
+    params:
+      abs_floor_native_eth: 10
+      abs_floor_stable_usd: 25000
+      p95_multiple: 10
+      high_confidence_multiple: 20
+      min_baseline_movements: 20
   R-04:
-    name: "Direct sanctioned-list interaction"
-    base_weight: 45.0
-    max_contribution: 55.0
-    confidence: "HIGH"
-    severity: "HIGH"
-    evidence_kind: "OBSERVED"
-    max_evidence_rows: 20
+    enabled: true
+    base_weight: 60
+    rule_cap: 60
+    severity: HIGH
+    params:
+      label_types: [SANCTIONED]
+      flag_before_listing: true
+  R-05:
+    enabled: true
+    base_weight: 20
+    rule_cap: 20
+    severity: MEDIUM
+    params:
+      max_gap_days: 7
+      tight_gap_hours: 24
+      small_degree: 20
+      max_intermediaries: 200
+  R-06:
+    enabled: true
+    base_weight: 35
+    rule_cap: 35
+    severity: MEDIUM
+    params:
+      min_leg_value_native_eth: 1.0
+      min_branches: 5
+      fan_out_window_hours: 24
+      fresh_receiver_days: 30
+      forward_fraction: 0.80
+      forward_window_hours: 24
+      min_forwarding_share: 0.60
+      min_converging: 3
+      max_destination_set: 2
+      max_nodes: 150
+      max_edges: 600
+  R-07:
+    enabled: true
+    base_weight: 15
+    rule_cap: 15
+    severity: LOW
+    params:
+      min_novel_counterparties: 20
+      min_novel_share: 0.80
+      max_baseline_novel_share: 0.30
+      dust_threshold_native_eth: 0.001
+  R-08:
+    enabled: false
+graph:
+  expand_top_n: 25
+  max_depth: 3
+  max_nodes: 150
+  max_edges: 600
+  max_paths: 10
