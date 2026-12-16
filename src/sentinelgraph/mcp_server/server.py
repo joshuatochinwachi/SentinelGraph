@@ -340,7 +340,8 @@ def main() -> None:
     if transport == "streamable-http":
         host = os.getenv("MCP_HOST", "0.0.0.0")
         port = int(os.getenv("PORT", os.getenv("MCP_PORT", "8001")))
-        uvicorn.run(mcp.streamable_http_app(), host=host, port=port)
+        logger.info("mcp.server.starting", transport=transport, host=host, port=port)
+        uvicorn.run(mcp.streamable_http_app(host=host), host=host, port=port)
     else:
         mcp.run(transport="stdio")
 
