@@ -22,6 +22,24 @@ Entry format:
 
 ---
 
+## 2026-12-16 08:02 (UTC) | Antigravity (Gemini 4 Hydrogen Medium) | P4: T4.1–T4.7 (Gate G-P4 / M4 REACHED)
+### Done
+- Implemented `T4.1`–`T4.2`: Complete REST API (`api/main.py`, `api/auth.py`, `services/api_service.py`) with `X-API-Key` SHA-256 auth, per-key sliding-window rate limiting, cursor pagination, async ingestion jobs (`ops.jobs`), and `job_worker.py`.
+- Implemented `T4.3` & `T4.7`: Complete `MCPServer` (`mcp==2.3.0`, `2026-07-28` spec) with all 11 tools, 8 resources, 4 prompts, snake_case `ToolAnnotations`, and `docs/MCP_CONNECT.md`.
+- Implemented `T4.4`–`T4.6`: `grounding.py` (verifies AI-cited tx hashes and addresses against tool results), `/api/v1/chat` with `ops.chat_traces` persistence, and `test_p4_api_mcp_grounding.py`.
+### Changed files (high level)
+- `src/sentinelgraph/api/{auth,main}.py`, `src/sentinelgraph/services/{api_service,job_worker}.py`, `src/sentinelgraph/mcp_server/server.py`, `src/sentinelgraph/ai_client/grounding.py`, `src/sentinelgraph/config.py`, `docs/MCP_CONNECT.md`, `tests/unit/test_p4_api_mcp_grounding.py`, `docs/state/*`.
+### Decisions made or opened
+- None.
+### Tests and checks
+- lint: pass (`ruff check`, `ruff format --check`, 50 files) | types: pass (`mypy src`, 36 files) | tests: 38 passed (`SG_ENV=test pytest -q`)
+### Problems and surprises
+- `mcp==2.3.0` `ToolAnnotations` uses snake_case kwargs (`read_only_hint`, `destructive_hint`, `idempotent_hint`).
+### Handover
+- Next action: Commit Phase 4 (`feat(p4): complete REST API, MCP server, AI grounding, and MCP_CONNECT.md (G-P4 / M4)`) and begin **P5 UI** (`web/` Next.js app, time-boxed per `DEC-036`).
+
+---
+
 ## 2026-12-16 07:53 (UTC) | Antigravity (Gemini 4 Hydrogen Medium) | P3: T3.1–T3.7 (Gate G-P3 / M3 REACHED)
 ### Done
 - Implemented `T3.1`–`T3.2`: `models.py` (`WalletWindow`, `load_ruleset`, `load_banned_vocabulary`), `profile.py` (`M-01`..`M-18`), and full Appendix E `config/ruleset.yaml` (`2026.12.0`).

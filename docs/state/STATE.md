@@ -7,8 +7,8 @@
 | Last updated | 2026-12-16 |
 | Updated by | Antigravity (Gemini 4 Hydrogen Medium) — Phase 1 Walking Skeleton (G-P1 / M1) |
 | SPEC version | 0.3.0 (`docs/SENTINELGRAPH_DOCUMENTATION.md`) |
-| Current phase | **P4 API, MCP and AI integration** (ready to start; P3 intelligence engine complete) |
-| Current milestone | M3 Intelligence (**REACHED 2026-12-16**) |
+| Current phase | **P5 UI** (ready to start; P4 API, MCP & AI integration complete) |
+| Current milestone | M4 AI-accessible (**REACHED 2026-12-16**) |
 | Deadline | **2026-12-23 23:59 UTC** (internal freeze 23:00 UTC). Calendar in SPEC 18.6 |
 | Team | Solo |
 
@@ -28,7 +28,7 @@
 | G-P1 (M1) | Walking skeleton demo | DONE (2026-12-16) |
 | G-P2 (M2) | Data foundation, DQ all MUST pass | DONE (2026-12-16) |
 | G-P3 (M3) | Intelligence, determinism test green | DONE (2026-12-16) |
-| G-P4 (M4) | API, MCP, AI, golden harness | NOT STARTED |
+| G-P4 (M4) | API, MCP, AI, golden harness | DONE (2026-12-16) |
 | G-P6 (M5) | Deploy, docs, rehearsal | NOT STARTED |
 
 ## 3. Task board
@@ -54,10 +54,11 @@ Not started. See SPEC Section 18.3 for task lists. Copy tasks into this table as
 
 ## 4. What works
 
-- `pytest -q`: 34 passed (unit + integration against `sentinelgraph_test`).
-- `ruff check src tests`, `ruff format --check src tests`, `mypy src`: all pass (32 source files).
-- Intelligence engine (`M-01`..`M-18`, `R-01`..`R-07`, NetworkX ego/hub/path/common-counterparty graph, SPEC 9.6 scoring + `explain.py`) unit-tested with determinism hash and banned-vocabulary scan.
-- `sg calibrate` ran across all 12 real watchlist wallets: `vitalik.eth` (654 movs, `LOW 4.50`), 4 high-volume contracts excluded (`INSUFFICIENT_DATA`, 0 false positives), `0xdead` truncated (`INSUFFICIENT_DATA`).
+- `pytest -q`: 38 passed (unit + integration against `sentinelgraph_test`).
+- `ruff check src tests`, `ruff format --check src tests`, `mypy src`: all pass (36 source files).
+- Full REST API (`/api/v1/*`: status, wallets, profile, activity, paged transactions, counterparties, risk, findings, explanation, risk-interactions, relationships, common-counterparties, paths, jobs, ruleset, rules, labels, evidence, dq, chat) with API key auth & rate limiting.
+- Full MCP server (`mcp==2.3.0`, `2026-07-28` spec): 11 tools, 8 resources, 4 prompts (`stdio` & `streamable-http`), documented in `docs/MCP_CONNECT.md`.
+- AI grounding check (`grounding.py`) + `ops.chat_traces` persistence.
 
 ## 5. What is broken or risky right now
 

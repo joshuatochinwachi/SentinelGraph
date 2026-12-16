@@ -37,7 +37,17 @@ class Settings(BaseSettings):
     freshness_hours: int = 36
 
     ruleset_path: str = "config/ruleset.yaml"
+    protocol_registry_path: str = "config/protocol_registry.yaml"
+    llm_providers_config: str = "config/llm_providers.yaml"
     ofac_sdn_url: str = "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN_ADVANCED.XML"
+
+    api_keys_hashed: str = ""
+    rate_limit_per_minute: int = 60
+    ingest_requests_per_key_per_day: int = 5
+    cors_origins: str = "http://localhost:3000"
+
+    enable_chat: bool = True
+    max_tool_iterations: int = 8
 
 
 def get_settings() -> Settings:
