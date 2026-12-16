@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 import uuid
 from dataclasses import asdict
 from pathlib import Path
@@ -21,6 +22,7 @@ from sentinelgraph.api.auth import verify_api_key_and_rate_limit
 from sentinelgraph.config import get_settings
 from sentinelgraph.db import create_db_engine
 from sentinelgraph.engine.models import load_ruleset
+from sentinelgraph.logging_config import configure_logging, get_logger
 from sentinelgraph.normalize.tx_normalizer import normalize_address
 from sentinelgraph.services.api_service import (
     create_ingestion_job,
@@ -36,6 +38,9 @@ from sentinelgraph.services.api_service import (
 from sentinelgraph.services.risk_service import build_meta, get_system_status, get_wallet_risk
 
 settings_boot = get_settings()
+configure_logging(settings_boot.log_level)
+logger = get_logger("sentinelgraph.api")
+
 app = FastAPI(
     title="SentinelGraph API",
     version=__version__,
@@ -58,6 +63,12 @@ def _error_response(
     hint: str = "",
     details: dict[str, Any] | None = None,
 ) -> JSONResponse:
+    logger.warning(
+        "api.domain_error",
+        status_code=status_code,
+        code=code,
+        message=message,
+    )
     return JSONResponse(
         status_code=status_code,
         content={
@@ -70,6 +81,75 @@ def _error_response(
             }
         },
     )
+
+
+_QUIET_PATHS = {"/health", "/ready", "/favicon.ico"}
+
+
+@app.middleware("http")
+async def _request_logging_middleware(request: Request, call_next: Any) -> Any:
+    req_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())[:8]
+    start = time.perf_counter()
+    path = request.url.path
+    try:
+        response = await call_next(request)
+    except Exception as exc:
+        duration_ms = round((time.perf_counter() - start) * 1000, 1)
+        logger.error(
+            "api.request.exception",
+            request_id=req_id,
+            method=request.method,
+            path=path,
+            duration_ms=duration_ms,
+            error_type=type(exc).__name__,
+            error=str(exc),
+            exc_info=True,
+        )
+        return JSONResponse(
+            status_code=500,
+            headers={"X-Request-ID": req_id},
+            content={
+                "error": {
+                    "code": "INTERNAL_ERROR",
+                    "message": "An unexpected internal error occurred.",
+                    "hint": f"Check Railway logs for request_id={req_id}.",
+                    "details": {"error_type": type(exc).__name__},
+                    "request_id": req_id,
+                }
+            },
+        )
+
+    duration_ms = round((time.perf_counter() - start) * 1000, 1)
+    response.headers["X-Request-ID"] = req_id
+    if path not in _QUIET_PATHS or response.status_code >= 400:
+        if response.status_code >= 500:
+            logger.error(
+                "api.request.failed",
+                request_id=req_id,
+                method=request.method,
+                path=path,
+                status=response.status_code,
+                duration_ms=duration_ms,
+            )
+        elif response.status_code >= 400:
+            logger.warning(
+                "api.request.rejected",
+                request_id=req_id,
+                method=request.method,
+                path=path,
+                status=response.status_code,
+                duration_ms=duration_ms,
+            )
+        else:
+            logger.info(
+                "api.request.ok",
+                request_id=req_id,
+                method=request.method,
+                path=path,
+                status=response.status_code,
+                duration_ms=duration_ms,
+            )
+    return response
 
 
 def _require_auth(request: Request) -> None:
@@ -778,13 +858,38 @@ async def api_chat(req: ChatRequest) -> Any:
         collected_outputs.append(out)
         return out
 
-    turn = await run_agent_turn(
-        req.message,
-        tool_executor=_executor,
-        providers=providers,
-        max_iterations=settings.max_tool_iterations,
-    )
+    chat_start = time.perf_counter()
+    try:
+        turn = await run_agent_turn(
+            req.message,
+            tool_executor=_executor,
+            providers=providers,
+            max_iterations=settings.max_tool_iterations,
+        )
+    except Exception as exc:
+        logger.error(
+            "ai.chat.failed",
+            duration_ms=round((time.perf_counter() - chat_start) * 1000, 1),
+            error_type=type(exc).__name__,
+            error=str(exc),
+            exc_info=True,
+        )
+        return _error_response(
+            503,
+            code="PROVIDER_UNAVAILABLE",
+            message=f"AI provider call failed ({type(exc).__name__}): {exc}",
+        )
     grounding = check_grounding(turn.answer, collected_outputs, user_message=req.message)
+    logger.info(
+        "ai.chat.ok",
+        provider=turn.provider,
+        model=turn.model,
+        tool_count=len(turn.tool_trace),
+        grounded=grounding.grounded,
+        derived=grounding.derived,
+        ungrounded=len(grounding.ungrounded),
+        duration_ms=round((time.perf_counter() - chat_start) * 1000, 1),
+    )
 
     trace_id = str(uuid.uuid4())
     sess_id = req.session_id or str(uuid.uuid4())

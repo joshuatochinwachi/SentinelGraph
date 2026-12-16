@@ -8,12 +8,18 @@ from __future__ import annotations
 
 import json
 import os
+import time
 from typing import Any
 
 import httpx
 import uvicorn
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
+
+from sentinelgraph.logging_config import configure_logging, get_logger
+
+configure_logging(os.getenv("LOG_LEVEL", "INFO"))
+logger = get_logger("sentinelgraph.mcp")
 
 mcp = MCPServer("sentinelgraph")
 
@@ -30,16 +36,59 @@ def _api_headers() -> dict[str, str]:
     return {"X-API-Key": key} if key else {}
 
 
+def _call_api(
+    method: str, path: str, params: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    start = time.perf_counter()
+    url = f"{_api_base()}{path}"
+    try:
+        with httpx.Client(timeout=20.0) as client:
+            resp = client.request(method, url, params=params, headers=_api_headers())
+        duration_ms = round((time.perf_counter() - start) * 1000, 1)
+        data = dict(resp.json())
+        if resp.status_code >= 400:
+            logger.warning(
+                "mcp.api.error",
+                method=method,
+                path=path,
+                status=resp.status_code,
+                duration_ms=duration_ms,
+                error=data.get("error"),
+            )
+        else:
+            logger.info(
+                "mcp.api.ok",
+                method=method,
+                path=path,
+                status=resp.status_code,
+                duration_ms=duration_ms,
+            )
+        return data
+    except Exception as exc:
+        duration_ms = round((time.perf_counter() - start) * 1000, 1)
+        logger.error(
+            "mcp.api.exception",
+            method=method,
+            path=path,
+            duration_ms=duration_ms,
+            error_type=type(exc).__name__,
+            error=str(exc),
+            exc_info=True,
+        )
+        return {
+            "error": {
+                "code": "UPSTREAM_UNAVAILABLE",
+                "message": f"Failed to call SentinelGraph API ({type(exc).__name__}): {exc}",
+            }
+        }
+
+
 def _get(path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
-    with httpx.Client(timeout=20.0) as client:
-        resp = client.get(f"{_api_base()}{path}", params=params, headers=_api_headers())
-        return dict(resp.json())
+    return _call_api("GET", path, params=params)
 
 
 def _post(path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
-    with httpx.Client(timeout=20.0) as client:
-        resp = client.post(f"{_api_base()}{path}", params=params, headers=_api_headers())
-        return dict(resp.json())
+    return _call_api("POST", path, params=params)
 
 
 # ── 11 Tools (deterministic order) ───────────────────────────────────────────
