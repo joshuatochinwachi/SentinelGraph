@@ -1,0 +1,17 @@
+# Verified Ethereum mainnet stablecoin allowlist (valued at 1.00 USD eq per DEC-026)
+stablecoins:
+  - chain_id: 1
+    symbol: USDC
+    contract_address: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
+    decimals: 6
+    source: "https://developers.circle.com/stablecoins/usdc-contract-addresses"
+  - chain_id: 1
+    symbol: USDT
+    contract_address: "0xdac17f958d2ee523a2206206994597c13d831ec7"
+    decimals: 6
+    source: "https://tether.to/en/transparency/"
+  - chain_id: 1
+    symbol: DAI
+    contract_address: "0x6b175474e89094c44da98b954eedeac495271d0f"
+    decimals: 18
+    source: "https://etherscan.io/token/0x6b175474e89094c44da98b954eedeac495271d0f"

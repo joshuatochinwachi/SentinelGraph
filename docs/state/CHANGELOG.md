@@ -22,6 +22,25 @@ Entry format:
 
 ---
 
+## 2026-12-16 07:36 (UTC) | Antigravity (Gemini 4 Hydrogen Medium) | P2: T2.1–T2.8 (Gate G-P2 / M2 REACHED)
+### Done
+- Implemented `T2.1`–`T2.4`: `txlistinternal`, `tokentx`, `eth_getCode` EOA/CONTRACT detection, `core.assets` with verified `config/stablecoins.yaml` (USDC, USDT, DAI), `DEC-052` deterministic surrogate keys, resumable gap/bisection/finality-buffer planner (`planner.py`), and keyed Blockscout PRO `DQ-05` reconciliation (`blockscout.py`).
+- Implemented `T2.5`–`T2.6`: full 7-model dbt layer (`int_value_movements`, `int_activity_events`, `mart_wallet_daily_activity`, `mart_wallet_edges_daily`, `mart_counterparty_stats`, `mart_label_matches`, `mart_wallet_hourly_activity`) + `dbt docs generate`, and Python `DQ-01`..`DQ-12` suite (`sg dq`).
+- Implemented `T2.7`–`T2.8`: verified `config/protocol_registry.yaml` (Uniswap V3, Aave V3, Lido, Curve), `config/watchlist.yaml` (12 real mainnet wallets), `sg ingest-watchlist`, and `sg rebuild` from `raw`.
+- Populated `sentinelgraph_dev` (`safe_to_block=26641326`), `dbt build` (`PASS=23`), `sg dq` (all MUST checks PASS).
+### Changed files (high level)
+- `config/{stablecoins,protocol_registry,watchlist}.yaml`, `dbt/models/*`, `src/sentinelgraph/{ingest,normalize,dq,cli.py}`, `tests/{unit,integration}/test_p2_*.py`, `docs/state/*`.
+### Decisions made or opened
+- `DEC-025` (Q-14) and `DEC-027` (Q-16) -> `ACCEPTED`.
+### Tests and checks
+- lint: pass | types: pass (`mypy src`, 26 files) | tests: 30 passed (`SG_ENV=test pytest -q`) | dbt: `PASS=23 WARN=0 ERROR=0`
+### Problems and surprises
+- `page_size=100` on high-volume contracts caused excessive bisection; updated `planner.py` to skip bisection when `max_records_per_wallet` would already be hit and defaulted `page_size=1000` with progress logging.
+### Handover
+- Next action: Commit Phase 2 (`feat(p2): complete data foundation, full dbt marts, DQ suite, and rebuild (G-P2 / M2)`) and begin **P3 Intelligence engine** (`T3.1`–`T3.7`).
+
+---
+
 ## 2026-12-16 06:38 (UTC) | Antigravity (Gemini 4 Hydrogen Medium) | P1: T1.1–T1.9 (Gate G-P1 / M1 REACHED)
 ### Done
 - Implemented `T1.1`–`T1.4`: `TokenBucketLimiter`, `DailyBudgetTracker`, `EtherscanClient` (with `redact_params` and in-body error handling), immutable `raw` store, `core` normaliser (`tx_normalizer.py` with `*_untrusted` sanitization and `ops.rejected_records`), and streaming `OFAC` SDN loader.

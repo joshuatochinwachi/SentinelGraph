@@ -159,9 +159,11 @@ Entry template:
 - Decided by: Josh (ACCEPT REST)
 
 ### DEC-025 Protocol registry (Q-14, gate P2)
-- Status: OPEN
+- Status: ACCEPTED
+- Date: 2026-12-16
 - Question ID: Q-14
-- Needed: 3 to 6 protocols chosen by Josh. Addresses sourced by the agent from official docs with URLs.
+- Decision: 4 Ethereum mainnet protocols in `config/protocol_registry.yaml` (Uniswap V3, Aave V3, Lido, Curve), all contract addresses verified from official docs.
+- Decided by: Josh (accepted agent recommendation)
 
 ### DEC-026 USD valuation (Q-15, gate P2)
 - Status: ACCEPTED
@@ -171,9 +173,11 @@ Entry template:
 - Decided by: Josh (ACCEPT REST)
 
 ### DEC-027 Demo watchlist (Q-16, gate P2)
-- Status: OPEN
+- Status: ACCEPTED
+- Date: 2026-12-16
 - Question ID: Q-16
-- Needed: approval of the agent's proposed list (20 to 40 real wallets). Own wallet: no (per recommendation).
+- Decision: 12 real Ethereum mainnet addresses in `config/watchlist.yaml` (OFAC-listed, public active control, high-volume infrastructure controls, burn control; zero personal wallets).
+- Decided by: Josh (accepted agent recommendation)
 
 ### DEC-028 Rule parameters, weights and bands (Q-17, gate P3)
 - Status: ACCEPTED

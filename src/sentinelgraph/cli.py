@@ -6,12 +6,15 @@ import json
 from pathlib import Path
 
 import typer
+import yaml
 
 from sentinelgraph import __version__
 from sentinelgraph.config import get_settings
 from sentinelgraph.db import create_db_engine
+from sentinelgraph.dq.checks import run_dq_checks
 from sentinelgraph.ingest.etherscan import EtherscanClient
 from sentinelgraph.ingest.ofac import download_ofac_xml, load_ofac_snapshot, parse_ofac_xml
+from sentinelgraph.ingest.planner import compute_safe_to_block, ingest_wallet_feed_resumable
 from sentinelgraph.ingest.raw_store import (
     finish_ingestion_run,
     insert_raw_records,
@@ -19,7 +22,14 @@ from sentinelgraph.ingest.raw_store import (
     record_wallet_coverage,
     start_ingestion_run,
 )
-from sentinelgraph.normalize.tx_normalizer import normalize_address, normalize_normal_txs
+from sentinelgraph.normalize.rebuild import rebuild_core_from_raw
+from sentinelgraph.normalize.tx_normalizer import (
+    detect_address_kinds,
+    normalize_address,
+    normalize_internal_txs,
+    normalize_normal_txs,
+    normalize_token_transfers,
+)
 from sentinelgraph.services.risk_service import compute_and_store_r04_score
 
 app = typer.Typer(name="sg", help="SentinelGraph data engineering and intelligence CLI.")
@@ -159,3 +169,108 @@ def score_wallet(
             indent=2,
         )
     )
+
+
+@app.command("dq")
+def dq_run() -> None:
+    """Run DQ-01 to DQ-12 checks and persist results to ops.dq_results."""
+    settings = get_settings()
+    engine = create_db_engine(settings.database_url)
+    with engine.begin() as conn:
+        results = run_dq_checks(conn, freshness_hours=settings.freshness_hours)
+    summary = [{"check": r.check_name, "status": r.status, "observed": r.observed} for r in results]
+    typer.echo(json.dumps(summary, indent=2))
+
+
+@app.command("rebuild")
+def rebuild_cmd() -> None:
+    """Rebuild core transfer tables deterministically from raw.provider_records (AC-ING-07)."""
+    settings = get_settings()
+    engine = create_db_engine(settings.database_url)
+    with engine.begin() as conn:
+        summary = rebuild_core_from_raw(conn, chain_id=settings.default_chain_id)
+    typer.echo(json.dumps(summary, indent=2))
+
+
+@app.command("ingest-watchlist")
+def ingest_watchlist_cmd(
+    watchlist_path: Path = Path("config/watchlist.yaml"),
+    block_lookback: int = 100000,
+    page_size: int = 1000,
+) -> None:
+    """Ingest all 3 feeds (TX, INTERNAL, TOKEN_TRANSFER) for watchlist wallets."""
+    settings = get_settings()
+    data = yaml.safe_load(watchlist_path.read_text(encoding="utf-8")) or {}
+    items = data.get("watchlist", [])
+    engine = create_db_engine(settings.database_url)
+
+    with EtherscanClient(
+        api_key=settings.etherscan_api_key,
+        base_url=settings.etherscan_base_url,
+        rps=settings.etherscan_rps,
+        daily_budget=settings.daily_call_budget,
+    ) as client:
+        latest_block = client.fetch_latest_block(settings.default_chain_id)
+        safe_to = compute_safe_to_block(latest_block, settings.finality_buffer_blocks)
+        from_blk = max(0, safe_to - block_lookback)
+
+        out: list[dict[str, object]] = []
+        for idx, item in enumerate(items, start=1):
+            addr = normalize_address(str(item["address"]))
+            if not addr:
+                continue
+            is_hv = item.get("entity_class") == "HIGH_VOLUME_ENTITY"
+            max_cap = 200 if is_hv else 5000
+            wallet_from = max(0, safe_to - (2000 if is_hv else block_lookback))
+            typer.echo(f"[{idx}/{len(items)}] Ingesting {addr} ({item.get('group', '')})...")
+            with engine.begin() as conn:
+                run_id = start_ingestion_run(conn, "BACKFILL", {"wallet": addr})
+                feed_stats = {}
+                for rtype in ("TX", "INTERNAL", "TOKEN_TRANSFER"):
+                    feed_stats[rtype] = ingest_wallet_feed_resumable(
+                        conn,
+                        client=client,
+                        run_id=run_id,
+                        address=addr,
+                        record_type=rtype,
+                        target_from_block=wallet_from,
+                        target_to_block=safe_to,
+                        chain_id=settings.default_chain_id,
+                        page_size=page_size,
+                        max_records_per_wallet=max_cap,
+                    )
+                normalize_normal_txs(
+                    conn,
+                    chain_id=settings.default_chain_id,
+                    watched_address=addr,
+                    run_id=run_id,
+                )
+                normalize_internal_txs(
+                    conn,
+                    chain_id=settings.default_chain_id,
+                    watched_address=addr,
+                    run_id=run_id,
+                )
+                normalize_token_transfers(
+                    conn,
+                    chain_id=settings.default_chain_id,
+                    watched_address=addr,
+                    run_id=run_id,
+                )
+                detect_address_kinds(conn, client=None, chain_id=settings.default_chain_id)
+                if item.get("entity_class") == "HIGH_VOLUME_ENTITY":
+                    from sqlalchemy import text as sa_text
+
+                    conn.execute(
+                        sa_text(
+                            """
+                            UPDATE core.addresses
+                            SET entity_class = 'HIGH_VOLUME_ENTITY', is_watched = TRUE
+                            WHERE chain_id = :cid AND address = :addr
+                            """
+                        ),
+                        {"cid": settings.default_chain_id, "addr": addr},
+                    )
+                finish_ingestion_run(conn, run_id, "SUCCEEDED", feed_stats)
+                out.append({"address": addr, "feeds": feed_stats})
+    typer.echo(json.dumps({"safe_to_block": safe_to, "wallets": len(out)}, indent=2))

@@ -4,7 +4,11 @@ sources:
   - name: core
     schema: core
     tables:
+      - name: chains
+      - name: addresses
+      - name: assets
       - name: transactions
+      - name: internal_transfers
+      - name: token_transfers
       - name: address_labels
       - name: label_sources
-      - name: chains

@@ -2,26 +2,90 @@ version: 2
 
 models:
   - name: int_value_movements
-    description: "Canonical value-movement ledger (Phase 1: native ETH transactions)."
+    description: "Canonical value-movement ledger across native, internal, and ERC-20 transfers."
     columns:
       - name: movement_id
-        description: Deterministic movement identifier.
+        description: "Deterministic movement identifier."
         data_tests:
           - not_null
           - unique
       - name: tx_hash
-        description: Lowercase 0x transaction hash.
+        description: "Lowercase 0x transaction hash."
+        data_tests:
+          - not_null
+      - name: amount_raw
+        description: "Non-negative raw integer amount."
+        data_tests:
+          - not_null
+
+  - name: int_activity_events
+    description: "Distinct (chain_id, wallet, tx_hash) activity events including failed txs."
+    columns:
+      - name: wallet
+        description: "Lowercase EVM address."
+        data_tests:
+          - not_null
+      - name: tx_hash
+        description: "Lowercase 0x transaction hash."
+        data_tests:
+          - not_null
+
+  - name: mart_wallet_daily_activity
+    description: "Daily aggregated wallet activity and native/stablecoin volumes."
+    columns:
+      - name: wallet
+        description: "Lowercase EVM address."
+        data_tests:
+          - not_null
+      - name: activity_date
+        description: "UTC calendar date."
+        data_tests:
+          - not_null
+
+  - name: mart_wallet_edges_daily
+    description: "Daily observed wallet-to-wallet directed edges."
+    columns:
+      - name: from_address
+        description: "Source EVM address."
+        data_tests:
+          - not_null
+      - name: to_address
+        description: "Destination EVM address."
+        data_tests:
+          - not_null
+
+  - name: mart_counterparty_stats
+    description: "Aggregated counterparty interaction statistics per wallet."
+    columns:
+      - name: wallet
+        description: "Watched or active EVM address."
+        data_tests:
+          - not_null
+      - name: counterparty
+        description: "Counterparty EVM address."
         data_tests:
           - not_null
 
   - name: mart_label_matches
-    description: Movements whose from or to address matches an active label.
+    description: "Movements whose from or to address matches an active label."
     columns:
       - name: movement_id
-        description: Reference to int_value_movements.
+        description: "Reference to int_value_movements."
         data_tests:
           - not_null
       - name: labelled_address
-        description: Matched labelled EVM address.
+        description: "Matched labelled EVM address."
+        data_tests:
+          - not_null
+
+  - name: mart_wallet_hourly_activity
+    description: "Hourly wallet activity counts for burst detection."
+    columns:
+      - name: wallet
+        description: "Lowercase EVM address."
+        data_tests:
+          - not_null
+      - name: activity_hour
+        description: "UTC hour bucket."
         data_tests:
           - not_null

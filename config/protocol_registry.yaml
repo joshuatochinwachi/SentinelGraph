@@ -1,0 +1,28 @@
+# Verified Ethereum mainnet protocol registry (Q-14, DEC-025)
+protocols:
+  - name: Uniswap V3
+    category: DEX
+    chain_id: 1
+    addresses:
+      - "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45" # SwapRouter02
+      - "0x66a9893cc07d91d95644aedd05d03f95e1dba8af" # Universal Router
+    source: "https://docs.uniswap.org/contracts/v3/reference/deployments/ethereum-deployments"
+  - name: Aave V3
+    category: LENDING
+    chain_id: 1
+    addresses:
+      - "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2" # Pool
+    source: "https://aave.com/docs/resources/addresses"
+  - name: Lido
+    category: STAKING
+    chain_id: 1
+    addresses:
+      - "0xae7ab96520de3a18e5e111b5eaab095312d7fe84" # stETH
+      - "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0" # wstETH
+    source: "https://docs.lido.fi/deployed-contracts/"
+  - name: Curve
+    category: DEX
+    chain_id: 1
+    addresses:
+      - "0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7" # 3pool
+    source: "https://docs.curve.finance/"
