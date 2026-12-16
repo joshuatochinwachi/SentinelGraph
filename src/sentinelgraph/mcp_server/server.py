@@ -11,6 +11,7 @@ import os
 from typing import Any
 
 import httpx
+import uvicorn
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
 
@@ -290,7 +291,9 @@ def main() -> None:
     """Run MCP server using MCP_TRANSPORT (stdio or streamable-http)."""
     transport = os.getenv("MCP_TRANSPORT", "stdio")
     if transport == "streamable-http":
-        mcp.run(transport="streamable-http")
+        host = os.getenv("MCP_HOST", "0.0.0.0")
+        port = int(os.getenv("PORT", os.getenv("MCP_PORT", "8001")))
+        uvicorn.run(mcp.streamable_http_app(), host=host, port=port)
     else:
         mcp.run(transport="stdio")
 

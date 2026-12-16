@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -48,6 +49,17 @@ class Settings(BaseSettings):
 
     enable_chat: bool = True
     max_tool_iterations: int = 8
+
+    @model_validator(mode="after")
+    def _normalize_db_urls(self) -> Settings:
+        """Ensure Railway-style postgres:// or postgresql:// URLs use psycopg3."""
+        for attr in ("database_url", "database_url_readonly"):
+            val = getattr(self, attr)
+            if val.startswith("postgres://"):
+                setattr(self, attr, "postgresql+psycopg://" + val[len("postgres://") :])
+            elif val.startswith("postgresql://"):
+                setattr(self, attr, "postgresql+psycopg://" + val[len("postgresql://") :])
+        return self
 
 
 def get_settings() -> Settings:
