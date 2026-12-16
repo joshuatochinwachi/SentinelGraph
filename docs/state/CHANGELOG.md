@@ -22,6 +22,25 @@ Entry format:
 
 ---
 
+## 2026-12-16 06:38 (UTC) | Antigravity (Gemini 4 Hydrogen Medium) | P1: T1.1–T1.9 (Gate G-P1 / M1 REACHED)
+### Done
+- Implemented `T1.1`–`T1.4`: `TokenBucketLimiter`, `DailyBudgetTracker`, `EtherscanClient` (with `redact_params` and in-body error handling), immutable `raw` store, `core` normaliser (`tx_normalizer.py` with `*_untrusted` sanitization and `ops.rejected_records`), and streaming `OFAC` SDN loader.
+- Implemented `T1.5`–`T1.6`: minimal `dbt/` project (`int_value_movements`, `mart_label_matches`), `config/ruleset.yaml`, `config/vocabulary.yaml`, and deterministic `R-04` engine (`r04.py`).
+- Implemented `T1.7`–`T1.9`: `risk_service.py`, FastAPI `/api/v1/status` and `/api/v1/wallets/{address}/risk`, `sg` CLI (`ingest-ofac`, `ingest-wallet`, `score`), `MCPServer` (`get_data_status`, `get_wallet_risk_score`), and bounded multi-provider LLM cascade (`loop.py` + `config/llm_providers.yaml`).
+- Verified live walking skeleton on `sentinelgraph_dev` (`sg ingest-ofac`, `sg ingest-wallet`, `dbt build`, `sg score`).
+### Changed files (high level)
+- `src/sentinelgraph/{ingest,normalize,engine,services,api,mcp_server,ai_client,cli.py}`, `dbt/*`, `config/{ruleset,vocabulary,llm_providers}.yaml`, `tests/{unit,integration}/*`, `docs/state/*`.
+### Decisions made or opened
+- `DEC-056` updated with `PostgreSQL 16.16`, `dbt-core==1.13.0-b1`, `dbt-postgres==1.11.0`.
+### Tests and checks
+- lint: pass (`ruff check`, `ruff format --check`) | types: pass (`mypy src`, 15 files) | tests: 19 passed (`SG_ENV=test pytest -q`) | dbt: `PASS=7 WARN=0 ERROR=0` (dev & test)
+### Problems and surprises
+- `0x8589427373d6d84e98730d7795d8f6f8731fda16` had `< 10` movements in the last 90 days (`INSUFFICIENT_DATA`), confirming the minimum-activity guard works honestly.
+### Handover
+- Next action: Commit Phase 1 (`feat(p1): complete walking skeleton end-to-end (G-P1 / M1)`) and begin **P2 Data foundation** (`T2.1` internal + ERC-20 feeds, `core.assets`, EOA/contract detection).
+
+---
+
 ## 2026-12-15 09:40 (UTC) | Antigravity (Gemini 4 Hydrogen Medium) | P0: T0.7, T0.8 (Gate G-P0 / M0 REACHED)
 ### Done
 - Recorded `DEC-056` (pinned Python 3.11.9 dependencies) and `DEC-052` (Etherscan `tokentx` primary + surrogate key, Blockscout PRO `/v2/api` for DQ-05).

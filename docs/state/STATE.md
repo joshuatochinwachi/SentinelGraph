@@ -4,11 +4,11 @@
 
 | Field | Value |
 | --- | --- |
-| Last updated | 2026-12-15 |
-| Updated by | Antigravity (Gemini 4 Hydrogen Medium) — P0 Batch 1 & spike prep |
+| Last updated | 2026-12-16 |
+| Updated by | Antigravity (Gemini 4 Hydrogen Medium) — Phase 1 Walking Skeleton (G-P1 / M1) |
 | SPEC version | 0.3.0 (`docs/SENTINELGRAPH_DOCUMENTATION.md`) |
-| Current phase | **P1 Walking skeleton** (ready to start; P0 complete) |
-| Current milestone | M0 Ready to build (**REACHED 2026-12-15**) |
+| Current phase | **P2 Data foundation** (ready to start; P1 walking skeleton complete) |
+| Current milestone | M1 Walking skeleton (**REACHED 2026-12-16**) |
 | Deadline | **2026-12-23 23:59 UTC** (internal freeze 23:00 UTC). Calendar in SPEC 18.6 |
 | Team | Solo |
 
@@ -25,7 +25,7 @@
 | --- | --- | --- |
 | G0 | Q-01 to Q-08 answered and recorded | DONE (2026-12-15) |
 | G-P0 | Spike results recorded, CI green on empty app | DONE (2026-12-15) |
-| G-P1 (M1) | Walking skeleton demo | NOT STARTED |
+| G-P1 (M1) | Walking skeleton demo | DONE (2026-12-16) |
 | G-P2 (M2) | Data foundation, DQ all MUST pass | NOT STARTED |
 | G-P3 (M3) | Intelligence, determinism test green | NOT STARTED |
 | G-P4 (M4) | API, MCP, AI, golden harness | NOT STARTED |
@@ -54,9 +54,11 @@ Not started. See SPEC Section 18.3 for task lists. Copy tasks into this table as
 
 ## 4. What works
 
-- `pytest -q`: 4 passed (`test_health_returns_ok`, `test_assert_safe_test_db_*`, `test_uint256_roundtrip_and_check_constraints`).
-- `ruff check src tests`, `ruff format --check src tests`, `mypy src`: all pass.
-- `alembic upgrade head` & `downgrade base` & `upgrade head`: pass on PostgreSQL 16.16 (`sentinelgraph_dev` and `sentinelgraph_test`).
+- `pytest -q`: 19 passed (unit + integration against `sentinelgraph_test`).
+- `ruff check src tests`, `ruff format --check src tests`, `mypy src`: all pass (15 source files).
+- `dbt build --project-dir dbt --profiles-dir dbt --target dev`: `PASS=7 WARN=0 ERROR=0` (`marts.int_value_movements`, `marts.mart_label_matches`).
+- Live walking skeleton on `sentinelgraph_dev`: `sg ingest-ofac` (127 EVM addresses), `sg ingest-wallet` (25 txs), `sg score` (`INSUFFICIENT_DATA` in 90-day window).
+- `MCPServer` (`mcp==2.3.0`, `2026-07-28` spec) + free-tier LLM cascade (`Groq -> Gemini -> OpenRouter`) unit-tested.
 
 ## 5. What is broken or risky right now
 

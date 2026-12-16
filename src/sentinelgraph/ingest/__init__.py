@@ -1,0 +1,1 @@
+"""SentinelGraph data ingestion package."""

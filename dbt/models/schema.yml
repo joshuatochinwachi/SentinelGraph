@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: int_value_movements
+    description: "Canonical value-movement ledger (Phase 1: native ETH transactions)."
+    columns:
+      - name: movement_id
+        description: Deterministic movement identifier.
+        data_tests:
+          - not_null
+          - unique
+      - name: tx_hash
+        description: Lowercase 0x transaction hash.
+        data_tests:
+          - not_null
+
+  - name: mart_label_matches
+    description: Movements whose from or to address matches an active label.
+    columns:
+      - name: movement_id
+        description: Reference to int_value_movements.
+        data_tests:
+          - not_null
+      - name: labelled_address
+        description: Matched labelled EVM address.
+        data_tests:
+          - not_null

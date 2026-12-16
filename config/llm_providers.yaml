@@ -1,0 +1,20 @@
+# Free-tier LLM cascade configuration (DEC-034)
+# Only providers whose env_key is set in the environment are activated.
+providers:
+  - name: Groq
+    env_key: GROQ_API_KEY
+    base_url: https://api.groq.com/openai/v1
+    models:
+      - llama-3.3-70b-versatile
+      - llama-3.1-8b-instant
+  - name: Gemini
+    env_key: GEMINI_API_KEY
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    models:
+      - gemini-2.5-flash
+      - gemini-2.5-flash-lite
+  - name: OpenRouter
+    env_key: OPENROUTER_API_KEY
+    base_url: https://openrouter.ai/api/v1
+    models:
+      - openrouter/free

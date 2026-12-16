@@ -1,0 +1,13 @@
+# Mandatory language policy (SPEC 15.4)
+banned_terms:
+  - "criminal wallet"
+  - "criminal"
+  - "illicit"
+  - "scam address"
+  - "launderer"
+  - "malicious"
+  - "hacker"
+  - "controlled by the same person"
+  - "funds were stolen"
+  - "safe"
+  - "clean"

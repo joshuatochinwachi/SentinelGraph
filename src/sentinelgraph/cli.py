@@ -2,9 +2,25 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import typer
 
 from sentinelgraph import __version__
+from sentinelgraph.config import get_settings
+from sentinelgraph.db import create_db_engine
+from sentinelgraph.ingest.etherscan import EtherscanClient
+from sentinelgraph.ingest.ofac import download_ofac_xml, load_ofac_snapshot, parse_ofac_xml
+from sentinelgraph.ingest.raw_store import (
+    finish_ingestion_run,
+    insert_raw_records,
+    record_api_fetch,
+    record_wallet_coverage,
+    start_ingestion_run,
+)
+from sentinelgraph.normalize.tx_normalizer import normalize_address, normalize_normal_txs
+from sentinelgraph.services.risk_service import compute_and_store_r04_score
 
 app = typer.Typer(name="sg", help="SentinelGraph data engineering and intelligence CLI.")
 
@@ -13,3 +29,133 @@ app = typer.Typer(name="sg", help="SentinelGraph data engineering and intelligen
 def version() -> None:
     """Print the SentinelGraph version."""
     typer.echo(f"sentinelgraph {__version__}")
+
+
+@app.command("ingest-ofac")
+def ingest_ofac(
+    tmp_file: Path = Path("tests/fixtures/spikes/_tmp_cli_sdn.xml"),
+) -> None:
+    """Download, parse, and load the OFAC SDN digital currency snapshot."""
+    settings = get_settings()
+    typer.echo("Downloading OFAC SDN_ADVANCED.XML...")
+    download_ofac_xml(settings.ofac_sdn_url, tmp_file)
+    try:
+        parsed = parse_ofac_xml(tmp_file)
+    finally:
+        tmp_file.unlink(missing_ok=True)
+
+    engine = create_db_engine(settings.database_url)
+    with engine.begin() as conn:
+        res = load_ofac_snapshot(conn, parsed, settings.ofac_sdn_url)
+    typer.echo(json.dumps(res, indent=2))
+
+
+@app.command("ingest-wallet")
+def ingest_wallet(
+    address: str,
+    offset: int = 100,
+) -> None:
+    """Ingest normal transactions for a wallet (Phase 1 walking skeleton)."""
+    addr = normalize_address(address)
+    if addr is None:
+        raise typer.BadParameter(f"Invalid EVM address: {address}")
+
+    settings = get_settings()
+    engine = create_db_engine(settings.database_url)
+
+    with (
+        EtherscanClient(
+            api_key=settings.etherscan_api_key,
+            base_url=settings.etherscan_base_url,
+            rps=settings.etherscan_rps,
+            daily_budget=settings.daily_call_budget,
+        ) as client,
+        engine.begin() as conn,
+    ):
+        run_id = start_ingestion_run(conn, "BACKFILL", {"wallet": addr, "offset": offset})
+        page_res = client.fetch_normal_txs(
+            addr,
+            chain_id=settings.default_chain_id,
+            offset=offset,
+            sort="desc",
+        )
+        fetch_id = record_api_fetch(
+            conn,
+            run_id=run_id,
+            provider="ETHERSCAN",
+            endpoint="txlist",
+            chain_id=settings.default_chain_id,
+            request_params=page_res.redacted_params,
+            http_status=page_res.http_status,
+            provider_status=page_res.provider_status,
+            record_count=len(page_res.records),
+            response_sha256=page_res.response_sha256,
+            duration_ms=page_res.duration_ms,
+        )
+        raw_pairs = [(str(r["hash"]).lower(), r) for r in page_res.records if r.get("hash")]
+        inserted = insert_raw_records(
+            conn,
+            fetch_id=fetch_id,
+            provider="ETHERSCAN",
+            chain_id=settings.default_chain_id,
+            record_type="TX",
+            records=raw_pairs,
+        )
+        blocks = [int(r["blockNumber"]) for r in page_res.records if r.get("blockNumber")]
+        from_blk = min(blocks) if blocks else 0
+        to_blk = max(blocks) if blocks else 0
+        record_wallet_coverage(
+            conn,
+            chain_id=settings.default_chain_id,
+            address=addr,
+            provider="ETHERSCAN",
+            record_type="TX",
+            from_block=from_blk,
+            to_block=to_blk,
+            status="COMPLETE",
+            record_count=len(page_res.records),
+            run_id=run_id,
+        )
+        norm_res = normalize_normal_txs(
+            conn,
+            chain_id=settings.default_chain_id,
+            provider="ETHERSCAN",
+            watched_address=addr,
+            run_id=run_id,
+        )
+        stats = {"raw_inserted": inserted, **norm_res}
+        finish_ingestion_run(conn, run_id, "SUCCEEDED", stats)
+        typer.echo(json.dumps({"wallet": addr, **stats}, indent=2))
+
+
+@app.command("score")
+def score_wallet(
+    address: str,
+    window_days: int = 90,
+) -> None:
+    """Run Phase 1 R-04 scoring for an ingested wallet."""
+    addr = normalize_address(address)
+    if addr is None:
+        raise typer.BadParameter(f"Invalid EVM address: {address}")
+    settings = get_settings()
+    engine = create_db_engine(settings.database_url)
+    with engine.begin() as conn:
+        res = compute_and_store_r04_score(
+            conn,
+            address=addr,
+            ruleset_path=Path(settings.ruleset_path),
+            chain_id=settings.default_chain_id,
+            window_days=window_days,
+        )
+    typer.echo(
+        json.dumps(
+            {
+                "address": res.address,
+                "band": res.band,
+                "score": str(res.score) if res.score is not None else None,
+                "findings": len(res.findings),
+                "output_hash": res.output_hash,
+            },
+            indent=2,
+        )
+    )

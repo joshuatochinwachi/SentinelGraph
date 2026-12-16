@@ -1,0 +1,10 @@
+version: 2
+
+sources:
+  - name: core
+    schema: core
+    tables:
+      - name: transactions
+      - name: address_labels
+      - name: label_sources
+      - name: chains
