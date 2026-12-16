@@ -136,17 +136,20 @@ export default function InvestigatePage() {
 
                 {m.meta?.grounding && (
                   <div className="pt-2 border-t border-sg-border flex flex-wrap items-center gap-2 text-[11px] font-mono">
-                    {m.meta.grounding.ungrounded.length === 0 ? (
+                    {m.meta.grounding.grounded ? (
                       <span className="inline-flex items-center gap-1 text-sg-pass">
                         <ShieldCheck className="w-3.5 h-3.5" />
-                        Grounded: {m.meta.grounding.grounded} · Derived: {m.meta.grounding.derived} ·
-                        Ungrounded: 0
+                        Grounded · Checked {m.meta.grounding.checked_tx_count} tx hashes,{" "}
+                        {m.meta.grounding.checked_address_count} addresses · Ungrounded: 0
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 text-sg-warn">
                         <AlertTriangle className="w-3.5 h-3.5" />
-                        Ungrounded ({m.meta.grounding.ungrounded.length}):{" "}
-                        {m.meta.grounding.ungrounded.join(", ")}
+                        Ungrounded items:{" "}
+                        {[
+                          ...m.meta.grounding.ungrounded_tx_hashes,
+                          ...m.meta.grounding.ungrounded_addresses,
+                        ].join(", ")}
                       </span>
                     )}
                   </div>

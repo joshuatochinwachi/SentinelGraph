@@ -36,9 +36,7 @@ def _api_headers() -> dict[str, str]:
     return {"X-API-Key": key} if key else {}
 
 
-def _call_api(
-    method: str, path: str, params: dict[str, Any] | None = None
-) -> dict[str, Any]:
+def _call_api(method: str, path: str, params: dict[str, Any] | None = None) -> dict[str, Any]:
     start = time.perf_counter()
     url = f"{_api_base()}{path}"
     try:

@@ -886,8 +886,9 @@ async def api_chat(req: ChatRequest) -> Any:
         model=turn.model,
         tool_count=len(turn.tool_trace),
         grounded=grounding.grounded,
-        derived=grounding.derived,
-        ungrounded=len(grounding.ungrounded),
+        checked_tx=grounding.checked_tx_count,
+        checked_addr=grounding.checked_address_count,
+        ungrounded=len(grounding.ungrounded_tx_hashes) + len(grounding.ungrounded_addresses),
         duration_ms=round((time.perf_counter() - chat_start) * 1000, 1),
     )
 

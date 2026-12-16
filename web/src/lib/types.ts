@@ -241,9 +241,11 @@ export interface ToolTraceItem {
 }
 
 export interface GroundingSummary {
-  grounded: number;
-  derived: number;
-  ungrounded: string[];
+  grounded: boolean;
+  ungrounded_tx_hashes: string[];
+  ungrounded_addresses: string[];
+  checked_tx_count: number;
+  checked_address_count: number;
 }
 
 export interface ChatResponse {
