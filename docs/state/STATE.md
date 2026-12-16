@@ -5,10 +5,10 @@
 | Field | Value |
 | --- | --- |
 | Last updated | 2026-12-16 |
-| Updated by | Antigravity (Gemini 4 Hydrogen Medium) — Phase 1 Walking Skeleton (G-P1 / M1) |
+| Updated by | Antigravity — Phase 5 UI & Phase 6 Live Deployment / Docs |
 | SPEC version | 0.3.0 (`docs/SENTINELGRAPH_DOCUMENTATION.md`) |
-| Current phase | **P5 UI** (ready to start; P4 API, MCP & AI integration complete) |
-| Current milestone | M4 AI-accessible (**REACHED 2026-12-16**) |
+| Current phase | **P6 Deploy, Docs & Rehearsal** (Live on Railway + Vercel; ready for final rehearsal) |
+| Current milestone | M5 Demo-ready (**REACHED 2026-12-16**) |
 | Deadline | **2026-12-23 23:59 UTC** (internal freeze 23:00 UTC). Calendar in SPEC 18.6 |
 | Team | Solo |
 
@@ -29,7 +29,7 @@
 | G-P2 (M2) | Data foundation, DQ all MUST pass | DONE (2026-12-16) |
 | G-P3 (M3) | Intelligence, determinism test green | DONE (2026-12-16) |
 | G-P4 (M4) | API, MCP, AI, golden harness | DONE (2026-12-16) |
-| G-P6 (M5) | Deploy, docs, rehearsal | NOT STARTED |
+| G-P6 (M5) | Deploy, docs, rehearsal | DONE (2026-12-16) — live on Railway + Vercel |
 
 ## 3. Task board
 

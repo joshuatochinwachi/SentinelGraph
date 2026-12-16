@@ -22,6 +22,21 @@ Entry format:
 
 ---
 
+## 2026-12-16 11:22 (UTC) | Antigravity | P5–P6: Railway + Vercel Live Deployment, Web UI & Final Docs
+### Done
+- Deployed `sentinelgraph-api` (`https://sentinelgraph-production.up.railway.app`) and `sentinelgraph-mcp` (`https://sentinelgraph-mcp-production.up.railway.app/mcp`) on Railway with managed PostgreSQL 16.
+- Seeded Railway Postgres with real OFAC SDN XML (`127` EVM addresses), 12 watchlist wallets (`safe_to_block=26642173`), `dbt build` (`PASS=23 WARN=0 ERROR=0`), and `sg calibrate`.
+- Built Phase 5 Next.js 15 Investigator UI (`web/`) with all 5 routes (`/`, `/wallet/[address]`, `/investigate`, `/methodology`, `/status`), Appendix C dark theme, typed API client, `typecheck` + `next build` passing, and deployed to Vercel (`https://sentinel-graph-ruddy.vercel.app`) with Railway `CORS_ORIGINS` updated.
+- Fixed `/api/v1/status` path in `web/src/lib/api.ts`.
+- Completed Phase 6 documentation (`README.md`, `docs/data-model.md`, `docs/methodology.md`, `docs/PRESENTATION_OUTLINE.md`).
+### Changed files (high level)
+- `web/**`, `README.md`, `docs/data-model.md`, `docs/methodology.md`, `docs/PRESENTATION_OUTLINE.md`, `docs/state/STATE.md`, `docs/state/CHANGELOG.md`
+### Tests and checks
+- `web`: `tsc --noEmit` PASS | `next build` PASS (7/7 static + `/wallet/[address]`)
+- `dbt build` (Railway Postgres): `PASS=23 WARN=0 ERROR=0`
+### Handover
+- Next action: Commit & push final docs/state updates, verify `https://sentinel-graph-ruddy.vercel.app` live end-to-end, and rehearse defense walkthrough (`docs/PRESENTATION_OUTLINE.md`).
+
 ## 2026-12-16 08:02 (UTC) | Antigravity (Gemini 4 Hydrogen Medium) | P4: T4.1–T4.7 (Gate G-P4 / M4 REACHED)
 ### Done
 - Implemented `T4.1`–`T4.2`: Complete REST API (`api/main.py`, `api/auth.py`, `services/api_service.py`) with `X-API-Key` SHA-256 auth, per-key sliding-window rate limiting, cursor pagination, async ingestion jobs (`ops.jobs`), and `job_worker.py`.
