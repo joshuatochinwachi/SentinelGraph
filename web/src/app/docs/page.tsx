@@ -8,7 +8,9 @@ import {
   BarChart2,
   BookOpen,
   Bot,
+  Check,
   ChevronDown,
+  Copy,
   Cpu,
   Database,
   ExternalLink,
@@ -19,15 +21,18 @@ import {
   TrendingUp,
 } from "lucide-react";
 
+const MCP_URL = "https://sentinelgraph-mcp.joshuatochinwachi.online/mcp";
+
 const SECTIONS = [
   { id: "intro", label: "What is SentinelGraph", icon: BookOpen },
   { id: "how-it-works", label: "How It Works", icon: Layers },
-  { id: "dashboard", label: "Dashboard Guide", icon: BarChart2 },
+  { id: "dashboard", label: "Dashboard & Wallet Guide", icon: BarChart2 },
   { id: "metrics", label: "Every Metric Explained", icon: TrendingUp },
-  { id: "ai-intel", label: "Grounded AI & Scoring", icon: Cpu },
-  { id: "mcp", label: "MCP Server", icon: Bot },
-  { id: "pipeline", label: "Data Pipeline & Refresh", icon: Database },
-  { id: "api-ref", label: "API Reference", icon: Terminal },
+  { id: "rules", label: "Risk Rules (R-01 to R-08)", icon: ShieldCheck },
+  { id: "mcp", label: "Connect & Use MCP", icon: Bot },
+  { id: "ai-intel", label: "Grounded AI Investigator", icon: Cpu },
+  { id: "pipeline", label: "Data Pipeline & 6h Refresh", icon: Database },
+  { id: "api-ref", label: "REST API Reference", icon: Terminal },
   { id: "faq", label: "FAQ", icon: HelpCircle },
 ];
 
@@ -60,7 +65,7 @@ function Callout({
 
   return (
     <div
-      className="rounded-xl p-4 my-4"
+      className="rounded-xl p-4 my-3"
       style={{ background: styles.bg, border: `1px solid ${styles.border}` }}
     >
       {title && (
@@ -71,7 +76,7 @@ function Callout({
           {title}
         </div>
       )}
-      <div className="text-xs leading-relaxed text-white/75">{children}</div>
+      <div className="text-xs leading-relaxed text-white/80">{children}</div>
     </div>
   );
 }
@@ -134,6 +139,36 @@ function ExpandableMetric({
   );
 }
 
+function CopyBox({ value }: { value: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="flex items-center justify-between gap-2 bg-[#050505] border border-white/[0.08] rounded-xl px-3.5 py-2.5">
+      <pre className="text-[11px] font-mono text-[#00ff88] overflow-x-auto whitespace-pre-wrap break-all">
+        {value}
+      </pre>
+      <button
+        type="button"
+        onClick={() => {
+          navigator.clipboard.writeText(value);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1600);
+        }}
+        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/[0.14] text-[11px] text-white shrink-0"
+      >
+        {copied ? (
+          <>
+            <Check className="w-3 h-3 text-[#00ff88]" /> Copied
+          </>
+        ) : (
+          <>
+            <Copy className="w-3 h-3" /> Copy
+          </>
+        )}
+      </button>
+    </div>
+  );
+}
+
 export default function DocsPage() {
   const [active, setActive] = useState("intro");
 
@@ -146,7 +181,10 @@ export default function DocsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-sg-muted hover:text-white">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs text-sg-muted hover:text-white"
+        >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Watchlist
         </Link>
         <a
@@ -204,7 +242,7 @@ export default function DocsPage() {
         </aside>
 
         {/* Main Content */}
-        <div className="lg:col-span-9 space-y-10">
+        <div className="lg:col-span-9 space-y-8">
           <section id="intro" className="glass-panel rounded-2xl p-6 space-y-4">
             <h1 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight">
               What is SentinelGraph?
@@ -215,13 +253,30 @@ export default function DocsPage() {
               clear, auditable behavioural profiles, deterministic review-priority scores, and
               grounded AI explanations.
             </p>
-            <Callout type="tip" title="Plain-English Guarantee">
-              Unlike black-box risk scores or generic chatbots, SentinelGraph never invents balances,
-              dates, or transaction hashes. Every finding points directly to the real Etherscan
-              transaction hash that caused it—or honestly reports{" "}
-              <code className="text-[#00ff88]">INSUFFICIENT_DATA</code> when a wallet had no recent
-              activity.
-            </Callout>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              {[
+                {
+                  t: "100% Real Mainnet Data",
+                  d: "Every transaction and sanctions match comes from Etherscan V2 and official OFAC SDN XML.",
+                },
+                {
+                  t: "Evidence-First Scoring",
+                  d: "Every rule finding links directly to exact tx_hash rows and Etherscan URLs.",
+                },
+                {
+                  t: "Zero-Hallucination AI",
+                  d: "Both our in-app AI and external MCP clients read only verified backend outputs.",
+                },
+              ].map((b) => (
+                <div
+                  key={b.t}
+                  className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-1"
+                >
+                  <div className="text-xs font-semibold text-[#00ff88]">{b.t}</div>
+                  <p className="text-[11px] text-sg-muted leading-relaxed">{b.d}</p>
+                </div>
+              ))}
+            </div>
           </section>
 
           <section id="how-it-works" className="glass-panel rounded-2xl p-6 space-y-4">
@@ -258,7 +313,7 @@ export default function DocsPage() {
 
           <section id="dashboard" className="glass-panel rounded-2xl p-6 space-y-3">
             <h2 className="text-xl font-semibold text-white">Dashboard &amp; Wallet Guide</h2>
-            <ul className="space-y-2 text-xs text-white/80 leading-relaxed list-disc pl-5">
+            <ul className="space-y-2.5 text-xs text-white/80 leading-relaxed list-disc pl-5">
               <li>
                 <strong>Watchlist (/):</strong> Browse monitored Ethereum addresses, filter by
                 review priority band, or paste any <code className="text-[#00ff88]">0x...</code>{" "}
@@ -273,6 +328,10 @@ export default function DocsPage() {
                 <strong>Investigate AI (/investigate):</strong> Ask questions in plain English,
                 watch live tool calls in the Tool Trace panel, and verify every cited hash with the
                 Grounded badge.
+              </li>
+              <li>
+                <strong>System Status (/status):</strong> View live covered wallet count, core
+                transactions, OFAC snapshot date, ruleset SHA-256, and Data Quality checks.
               </li>
             </ul>
           </section>
@@ -307,17 +366,154 @@ export default function DocsPage() {
                 abbr="OBSERVED vs INFERRED"
                 example="OBSERVED"
                 description="OBSERVED marks direct on-chain transactions and official OFAC SDN matches. INFERRED marks multi-hop graph paths or connected groups."
-                detail="Separating observed proof from inferred relationships is a core compliance and analyst-safety requirement."
+                detail="Separating observed proof from inferred relationships prevents false-positive transitive guilt."
               />
+              <ExpandableMetric
+                label="Burstiness (CV)"
+                abbr="M-13 · TIMING"
+                example="1.84"
+                description="Coefficient of variation of inter-transaction intervals. Higher values indicate clustered bursts of rapid transactions."
+                detail="Used alongside minimum transaction thresholds in rule R-02 to distinguish sustained automation from isolated transfers."
+              />
+            </div>
+          </section>
+
+          <section id="rules" className="glass-panel rounded-2xl p-6 space-y-4">
+            <h2 className="text-xl font-semibold text-white">Risk Rules (R-01 to R-08)</h2>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-white/[0.08] text-white/55">
+                  <tr>
+                    <th className="py-2 pr-3">Rule</th>
+                    <th className="py-2 pr-3">Indicator</th>
+                    <th className="py-2 pr-3">Evidence</th>
+                    <th className="py-2 text-right">Max Pts</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[0.06]">
+                  {[
+                    ["R-01", "Newly Active / Low-Age High-Value", "OBSERVED", "12"],
+                    ["R-02", "High-Frequency Burst Activity", "OBSERVED", "15"],
+                    ["R-03", "Large Value Transfer Outlier", "OBSERVED", "15"],
+                    ["R-04", "Direct Sanctioned Counterparty Touch (OFAC)", "OBSERVED", "45"],
+                    ["R-05", "Indirect (2-Hop) Sanctioned Exposure", "INFERRED", "25"],
+                    ["R-06", "Rapid Pass-Through / Forwarding", "OBSERVED", "20"],
+                    ["R-07", "High Fan-Out / Fan-In Concentration", "OBSERVED", "15"],
+                    ["R-08", "Novel Counterparty Spike", "OBSERVED", "12"],
+                  ].map(([id, name, ev, pts]) => (
+                    <tr key={id}>
+                      <td className="py-2 pr-3 font-mono text-[#00ff88] font-semibold">{id}</td>
+                      <td className="py-2 pr-3 text-white/90">{name}</td>
+                      <td className="py-2 pr-3 font-mono text-sg-muted">{ev}</td>
+                      <td className="py-2 text-right font-mono text-white">{pts}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="mcp" className="glass-panel rounded-2xl p-6 space-y-5">
+            <div>
+              <h2 className="text-xl font-semibold text-white">
+                How to Connect &amp; Use SentinelGraph MCP
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-white/80">
+                SentinelGraph runs a live <strong>Model Context Protocol (MCP 2026-07-28)</strong>{" "}
+                server over Streamable HTTP. Any compatible AI client (Claude, Cursor, Antigravity,
+                or custom agents) can connect and call SentinelGraph&apos;s deterministic tools
+                directly.
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-mono uppercase tracking-wider text-sg-muted">
+                Remote MCP Server URL
+              </div>
+              <CopyBox value={MCP_URL} />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-2">
+                <div className="text-xs font-semibold text-[#00ff88]">
+                  Option A: Connect in Claude (Web / Mobile)
+                </div>
+                <ol className="text-xs text-white/80 space-y-1.5 list-decimal pl-4 leading-relaxed">
+                  <li>
+                    Open <strong>claude.ai → Settings → Connectors</strong>.
+                  </li>
+                  <li>
+                    Click <strong>Add custom connector</strong>.
+                  </li>
+                  <li>
+                    Enter Name: <code className="text-[#00ff88]">SentinelGraph</code> and paste the
+                    MCP URL above (no custom port).
+                  </li>
+                  <li>
+                    Start a new chat, click the <strong>+</strong> button →{" "}
+                    <strong>Connectors</strong>, and toggle <strong>SentinelGraph</strong> on.
+                  </li>
+                  <li>
+                    Ask: <em>&ldquo;Use SentinelGraph to check the risk score of 0xd8da6bf26964af9d7eed9e03e53415d37aa96045.&rdquo;</em>
+                  </li>
+                </ol>
+              </div>
+
+              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-2">
+                <div className="text-xs font-semibold text-[#00ff88]">
+                  Option B: Cursor / Claude Desktop JSON
+                </div>
+                <p className="text-[11px] text-sg-muted">
+                  Add to your MCP config file:
+                </p>
+                <CopyBox
+                  value={`{
+  "mcpServers": {
+    "sentinelgraph": {
+      "url": "${MCP_URL}"
+    }
+  }
+}`}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-xs font-semibold text-white">
+                Available Capabilities (11 Tools · 8 Resources · 4 Prompts)
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono">
+                {[
+                  "get_wallet_profile",
+                  "get_wallet_risk_score",
+                  "get_wallet_risk_interactions",
+                  "get_wallet_relationships",
+                  "get_common_counterparties",
+                  "find_connection_paths",
+                  "get_finding_evidence",
+                  "list_watchlist_wallets",
+                  "get_data_status",
+                  "request_wallet_ingestion",
+                  "get_job_status",
+                ].map((tool) => (
+                  <div
+                    key={tool}
+                    className="px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.07] text-[#00ff88]"
+                  >
+                    {tool}
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
 
           <section id="ai-intel" className="glass-panel rounded-2xl p-6 space-y-3">
             <h2 className="text-xl font-semibold text-white">Grounded AI &amp; Neutral Language</h2>
             <p className="text-xs leading-relaxed text-white/80">
-              The AI Investigator cascades across Groq, Gemini, and OpenRouter. After generating an
-              answer, a deterministic post-processor checks every <code className="text-[#00ff88]">0x</code>{" "}
-              transaction hash and address against the turn&apos;s actual tool results and displays{" "}
+              The built-in AI Investigator cascades across Groq, Gemini, and OpenRouter. After
+              generating an answer, a deterministic post-processor checks every{" "}
+              <code className="text-[#00ff88]">0x</code> transaction hash and address against the
+              turn&apos;s actual tool results and displays{" "}
               <span className="text-[#00ff88] font-mono">Grounded · Ungrounded: 0</span>.
             </p>
             <Callout type="info" title="Neutral Language Policy">
@@ -326,31 +522,16 @@ export default function DocsPage() {
             </Callout>
           </section>
 
-          <section id="mcp" className="glass-panel rounded-2xl p-6 space-y-3">
+          <section id="pipeline" className="glass-panel rounded-2xl p-6 space-y-3">
             <h2 className="text-xl font-semibold text-white">
-              Model Context Protocol (MCP 2026-07-28)
+              Data Pipeline &amp; 6-Hour Auto-Refresh
             </h2>
             <p className="text-xs leading-relaxed text-white/80">
-              External AI assistants (Claude Connectors, Cursor, Antigravity) can connect directly to
-              SentinelGraph&apos;s remote Streamable HTTP server:
-            </p>
-            <div className="p-3 rounded-xl bg-[#050505] border border-white/[0.08] font-mono text-xs text-[#00ff88] break-all">
-              https://sentinelgraph-mcp.joshuatochinwachi.online/mcp
-            </div>
-            <p className="text-xs text-sg-muted">
-              Exposes <strong>11 tools</strong> (10 read-only + 1 budgeted ingestion),{" "}
-              <strong>8 methodology/status/wallet resources</strong>, and{" "}
-              <strong>4 investigation prompts</strong>.
-            </p>
-          </section>
-
-          <section id="pipeline" className="glass-panel rounded-2xl p-6 space-y-3">
-            <h2 className="text-xl font-semibold text-white">Data Pipeline &amp; 6-Hour Auto-Refresh</h2>
-            <p className="text-xs leading-relaxed text-white/80">
               The Railway API runs an automatic background scheduler every{" "}
-              <strong className="text-[#00ff88]">6 hours</strong> to incrementally sync the 12
-              watchlist wallets from Etherscan V2, normalize transfers, run the Data Quality suite
-              (DQ-01..DQ-12), and refresh deterministic risk scores.
+              <strong className="text-[#00ff88]">6 hours</strong> (and on startup when existing
+              coverage is older than 6 hours) to incrementally sync the 12 watchlist wallets from
+              Etherscan V2, normalize transfers, run the Data Quality suite (DQ-01..DQ-12), and
+              refresh deterministic risk scores.
             </p>
           </section>
 
@@ -383,7 +564,7 @@ export default function DocsPage() {
                 <div className="font-semibold text-white">
                   Why do some OFAC wallets show INSUFFICIENT_DATA?
                 </div>
-                <p className="text-sg-muted mt-0.5">
+                <p className="text-sg-muted mt-0.5 leading-relaxed">
                   Because SentinelGraph only uses real Ethereum mainnet data. Historical sanctioned
                   addresses with 0 transactions in the recent block window are honestly marked
                   INSUFFICIENT_DATA instead of inventing a synthetic score.
@@ -391,7 +572,7 @@ export default function DocsPage() {
               </div>
               <div>
                 <div className="font-semibold text-white">Can SentinelGraph move funds?</div>
-                <p className="text-sg-muted mt-0.5">
+                <p className="text-sg-muted mt-0.5 leading-relaxed">
                   No. SentinelGraph is 100% read-only with zero private keys or transaction-signing
                   capabilities.
                 </p>

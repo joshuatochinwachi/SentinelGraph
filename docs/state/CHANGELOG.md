@@ -29,6 +29,7 @@ Entry format:
 - Fixed `streamable_http_app(host=host)` in `mcp_server/server.py` to resolve `421 Invalid Host header` on Railway.
 - Revamped `web/` in YieldSage's `#050505` + `#00ff88` glassmorphic aesthetic (`MouseGradientBackground`, `LenisProvider`, `Reveal`, responsive mobile cards/drawer, `InvestigatorWalkthrough` continuous loop, `OnboardingGuide`), and aligned frontend types with live API schemas.
 - Updated all production URLs to custom domains: `https://sentinelgraph.joshuatochinwachi.online`, `https://sentinelgraph-api.joshuatochinwachi.online`, and `https://sentinelgraph-mcp.joshuatochinwachi.online/mcp`.
+- Added 6h background watchlist & DQ refresh (`refresh_service.py`), `WatchlistGlossary`, inline SVG `SentinelLogo` + `icon.svg`, API/MCP root endpoints + favicons, comprehensive YieldSage-style `README.md`, and `/docs` page with full Claude/Cursor MCP setup guide.
 ### Changed files (high level)
 - `src/sentinelgraph/logging_config.py`, `src/sentinelgraph/api/main.py`, `src/sentinelgraph/ai_client/loop.py`, `src/sentinelgraph/mcp_server/server.py`, `scripts/smoke_prod.py`, `web/**`, `README.md`, `docs/**`
 ### Handover

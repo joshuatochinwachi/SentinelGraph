@@ -4,8 +4,8 @@
 
 | Field | Value |
 | --- | --- |
-| Last updated | 2026-12-16 |
-| Updated by | Antigravity — Phase 5 UI & Phase 6 Live Deployment / Docs |
+| Last updated | 2026-12-17 |
+| Updated by | Antigravity — Full UI/Docs/MCP/Auto-Refresh Polish & Custom Domains |
 | SPEC version | 0.3.0 (`docs/SENTINELGRAPH_DOCUMENTATION.md`) |
 | Current phase | **P6 Deploy, Docs & Rehearsal** (Live on Railway + Vercel; ready for final rehearsal) |
 | Current milestone | M5 Demo-ready (**REACHED 2026-12-16**) |
