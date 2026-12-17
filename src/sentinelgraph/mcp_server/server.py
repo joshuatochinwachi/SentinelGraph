@@ -368,9 +368,9 @@ def main() -> None:
             )
 
         async def _mcp_favicon(_: Request) -> Response:
-            logo = Path("public/sg-logo.png")
-            if logo.exists():
-                return FileResponse(logo, media_type="image/png")
+            for candidate in (Path("public/sg-logo.png"), Path("/app/public/sg-logo.png")):
+                if candidate.exists():
+                    return FileResponse(candidate, media_type="image/jpeg")
             return Response(status_code=204)
 
         starlette_app.routes.insert(0, Route("/", _mcp_root, methods=["GET"]))

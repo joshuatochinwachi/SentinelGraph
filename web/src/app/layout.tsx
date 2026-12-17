@@ -9,12 +9,13 @@ const inter = Inter({ subsets: ["latin"], variable: "--sg-font-sans" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--sg-font-mono" });
 
 export const metadata: Metadata = {
-  title: "SentinelGraph — Ethereum Wallet Intelligence",
+  title: "SentinelGraph | Ethereum Wallet Intelligence",
   description:
     "Deterministic blockchain wallet intelligence, behavioural risk scoring, and grounded AI investigation.",
   icons: {
-    icon: "/sg-logo.png",
-    apple: "/sg-logo.png",
+    icon: [{ url: "/sg-logo.png", type: "image/jpeg" }],
+    shortcut: ["/sg-logo.png"],
+    apple: [{ url: "/sg-logo.png" }],
   },
 };
 

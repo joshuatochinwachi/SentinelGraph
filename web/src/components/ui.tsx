@@ -212,10 +212,18 @@ export function DisclaimerBar() {
   return (
     <footer className="border-t border-white/[0.08] bg-[#050505]/80 backdrop-blur-xl px-4 sm:px-6 py-4 text-xs text-sg-muted">
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <span>
-          SentinelGraph reports deterministic behavioural indicators and cited on-chain evidence for
-          analyst review. Not legal determinations or accusations.
-        </span>
+        <div className="flex items-center gap-2.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/sg-logo.png"
+            alt="SentinelGraph"
+            className="w-5 h-5 rounded object-cover border border-[#00ff88]/25 shrink-0"
+          />
+          <span>
+            SentinelGraph reports deterministic behavioural indicators and cited on-chain evidence
+            for analyst review. Not legal determinations or accusations.
+          </span>
+        </div>
         <span className="font-mono text-[11px] text-white/40 shrink-0">
           ETH MAINNET · MCP 2026-07-28
         </span>

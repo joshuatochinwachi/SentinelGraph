@@ -48,7 +48,7 @@ export function WatchlistGlossary() {
       >
         <span className="inline-flex items-center gap-2 text-xs font-medium text-white">
           <BookOpen className="w-3.5 h-3.5 text-[#00ff88]" />
-          Metrics &amp; Table Glossary — What each column and status means
+          Metrics &amp; Table Glossary (Column &amp; Status Guide)
         </span>
         <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#00ff88]">
           {open ? (

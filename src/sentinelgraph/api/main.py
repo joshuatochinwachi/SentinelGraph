@@ -285,9 +285,9 @@ def api_root() -> dict[str, Any]:
 @app.get("/favicon.ico", include_in_schema=False)
 def api_favicon() -> Response:
     """Serve SentinelGraph logo as favicon."""
-    logo = Path("public/sg-logo.png")
-    if logo.exists():
-        return FileResponse(logo, media_type="image/png")
+    for candidate in (Path("public/sg-logo.png"), Path("/app/public/sg-logo.png")):
+        if candidate.exists():
+            return FileResponse(candidate, media_type="image/jpeg")
     return Response(status_code=204)
 
 

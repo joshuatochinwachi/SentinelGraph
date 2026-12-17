@@ -147,7 +147,7 @@ export default function DashboardPage() {
 
       <OnboardingGuide
         storageKey="sg_guide_home_v1"
-        heading="Quick Start — How to Use SentinelGraph"
+        heading="Quick Start: How to Use SentinelGraph"
         steps={[
           {
             title: "Search or Pick a Wallet",
