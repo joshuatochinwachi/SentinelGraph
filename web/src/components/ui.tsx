@@ -209,24 +209,13 @@ export function MetricCard({
 }
 
 export function SentinelLogo({ className = "w-7 h-7" }: { className?: string }) {
-  const [imgFailed, setImgFailed] = useState(false);
-  if (!imgFailed) {
-    return (
-      /* eslint-disable-next-line @next/next/no-img-element */
-      <img
-        src="/sg-logo.png"
-        alt="SentinelGraph"
-        onError={() => setImgFailed(true)}
-        className={`${className} rounded-lg object-cover border border-[#00ff88]/30 shadow-[0_0_12px_rgba(0,255,136,0.25)] shrink-0`}
-      />
-    );
-  }
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 64 64"
       fill="none"
-      className={`${className} rounded-lg border border-[#00ff88]/30 shrink-0`}
+      aria-label="SentinelGraph"
+      className={`${className} rounded-lg border border-[#00ff88]/30 shadow-[0_0_12px_rgba(0,255,136,0.25)] shrink-0`}
     >
       <rect width="64" height="64" rx="14" fill="#050505" />
       <path
