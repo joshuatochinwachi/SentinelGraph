@@ -9,12 +9,16 @@ from __future__ import annotations
 import json
 import os
 import time
+from pathlib import Path
 from typing import Any
 
 import httpx
 import uvicorn
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
+from starlette.requests import Request
+from starlette.responses import FileResponse, JSONResponse, Response
+from starlette.routing import Route
 
 from sentinelgraph.logging_config import configure_logging, get_logger
 
@@ -341,7 +345,37 @@ def main() -> None:
         host = os.getenv("MCP_HOST", "0.0.0.0")
         port = int(os.getenv("PORT", os.getenv("MCP_PORT", "8001")))
         logger.info("mcp.server.starting", transport=transport, host=host, port=port)
-        uvicorn.run(mcp.streamable_http_app(host=host), host=host, port=port)
+        starlette_app = mcp.streamable_http_app(host=host)
+
+        async def _mcp_root(_: Request) -> JSONResponse:
+            return JSONResponse(
+                {
+                    "service": "SentinelGraph MCP Server",
+                    "spec": "2026-07-28 (Streamable HTTP)",
+                    "mcp_endpoint": "/mcp",
+                    "web_ui": "https://sentinelgraph.joshuatochinwachi.online",
+                    "rest_api": "https://sentinelgraph-api.joshuatochinwachi.online/docs",
+                    "usage": (
+                        "Connect any MCP-compatible client (Claude Connectors, Cursor, "
+                        "Antigravity) to https://sentinelgraph-mcp.joshuatochinwachi.online/mcp"
+                    ),
+                    "capabilities": {
+                        "tools": 11,
+                        "resources": 8,
+                        "prompts": 4,
+                    },
+                }
+            )
+
+        async def _mcp_favicon(_: Request) -> Response:
+            logo = Path("public/sg-logo.png")
+            if logo.exists():
+                return FileResponse(logo, media_type="image/png")
+            return Response(status_code=204)
+
+        starlette_app.routes.insert(0, Route("/", _mcp_root, methods=["GET"]))
+        starlette_app.routes.insert(1, Route("/favicon.ico", _mcp_favicon, methods=["GET"]))
+        uvicorn.run(starlette_app, host=host, port=port)
     else:
         mcp.run(transport="stdio")
 

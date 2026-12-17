@@ -9,6 +9,7 @@ import {
   Check,
   Copy,
   ExternalLink,
+  FileText,
   Menu,
   MessageSquare,
   ShieldAlert,
@@ -258,6 +259,7 @@ export function NavHeader() {
     { href: "/", label: "Watchlist", icon: ShieldAlert },
     { href: "/investigate", label: "Investigate AI", icon: MessageSquare },
     { href: "/methodology", label: "Methodology", icon: BookOpen },
+    { href: "/docs", label: "Docs", icon: FileText },
     { href: "/status", label: "System Status", icon: Activity },
   ];
 
@@ -270,7 +272,12 @@ export function NavHeader() {
             onClick={() => setMobileOpen(false)}
             className="flex items-center gap-2.5 font-semibold text-white tracking-tight"
           >
-            <span className="w-2.5 h-2.5 rounded-full bg-[#00ff88] shadow-[0_0_12px_rgba(0,255,136,0.8)] inline-block" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/sg-logo.png"
+              alt="SentinelGraph"
+              className="w-7 h-7 rounded-lg object-cover border border-[#00ff88]/30 shadow-[0_0_12px_rgba(0,255,136,0.25)]"
+            />
             <span className="text-base">SentinelGraph</span>
           </Link>
           <span className="hidden sm:inline-flex items-center text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#00ff88]/10 border border-[#00ff88]/25 text-[#00ff88]">

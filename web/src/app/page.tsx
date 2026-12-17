@@ -17,6 +17,7 @@ import {
 } from "@/components/ui";
 import { Reveal } from "@/components/MotionPrimitives";
 import { OnboardingGuide } from "@/components/OnboardingGuide";
+import { WatchlistGlossary } from "@/components/WatchlistGlossary";
 
 const BANDS = ["ALL", "HIGH", "ELEVATED", "MODERATE", "LOW", "INSUFFICIENT_DATA"] as const;
 
@@ -234,6 +235,7 @@ export default function DashboardPage() {
       </Reveal>
 
       {/* Watchlist Data */}
+      <WatchlistGlossary />
       {loading ? (
         <div className="glass-panel rounded-2xl p-10 text-center text-xs font-mono text-sg-muted">
           Loading Ethereum mainnet watchlist...

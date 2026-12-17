@@ -2,16 +2,19 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import time
 import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
 from fastapi import BackgroundTasks, Depends, FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
@@ -36,16 +39,52 @@ from sentinelgraph.services.api_service import (
     list_watchlist_wallets,
 )
 from sentinelgraph.services.job_worker import process_next_queued_job
+from sentinelgraph.services.refresh_service import ensure_initial_dq, refresh_watchlist_if_stale
 from sentinelgraph.services.risk_service import build_meta, get_system_status, get_wallet_risk
 
 settings_boot = get_settings()
 configure_logging(settings_boot.log_level)
 logger = get_logger("sentinelgraph.api")
 
+
+async def _auto_refresh_loop() -> None:
+    """Periodically refresh watchlist & DQ every auto_refresh_hours (non-test envs)."""
+    while True:
+        try:
+            cfg = get_settings()
+            await asyncio.to_thread(ensure_initial_dq, cfg)
+            res = await asyncio.to_thread(refresh_watchlist_if_stale, cfg)
+            if not res.get("skipped"):
+                logger.info("scheduler.refresh.ran", **res)
+        except asyncio.CancelledError:
+            break
+        except Exception as exc:
+            logger.error(
+                "scheduler.refresh.error",
+                error_type=type(exc).__name__,
+                error=str(exc),
+            )
+        await asyncio.sleep(max(1, settings_boot.auto_refresh_hours) * 3600)
+
+
+@asynccontextmanager
+async def _lifespan(_: FastAPI) -> AsyncIterator[None]:
+    task: asyncio.Task[None] | None = None
+    if settings_boot.sg_env != "test":
+        task = asyncio.create_task(_auto_refresh_loop())
+        logger.info("scheduler.started", interval_hours=settings_boot.auto_refresh_hours)
+    try:
+        yield
+    finally:
+        if task is not None:
+            task.cancel()
+
+
 app = FastAPI(
     title="SentinelGraph API",
     version=__version__,
     description="Deterministic blockchain wallet intelligence REST API.",
+    lifespan=_lifespan,
 )
 app.add_middleware(
     CORSMiddleware,
@@ -215,6 +254,41 @@ def _not_ingested_resp(addr: str) -> JSONResponse:
         message=f"No ingestion coverage found for wallet {addr}.",
         hint=f"Ingest via POST /api/v1/wallets/{addr}/ingestion or sg ingest-wallet.",
     )
+
+
+@app.get("/", include_in_schema=False)
+def api_root() -> dict[str, Any]:
+    """Human-friendly API index for browser visitors."""
+    return {
+        "service": "SentinelGraph REST API",
+        "version": __version__,
+        "status": "online",
+        "web_ui": "https://sentinelgraph.joshuatochinwachi.online",
+        "interactive_docs": "/docs",
+        "mcp_server": "https://sentinelgraph-mcp.joshuatochinwachi.online/mcp",
+        "endpoints": {
+            "health": "/health",
+            "ready": "/ready",
+            "system_status": "/api/v1/status",
+            "watchlist": "/api/v1/wallets",
+            "wallet_summary": "/api/v1/wallets/{address}",
+            "wallet_risk": "/api/v1/wallets/{address}/risk",
+            "wallet_relationships": "/api/v1/wallets/{address}/relationships",
+            "request_ingestion": "POST /api/v1/wallets/{address}/ingestion",
+            "ai_investigator": "POST /api/v1/chat",
+            "rules": "/api/v1/rules",
+            "data_quality": "/api/v1/data-quality/latest",
+        },
+    }
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def api_favicon() -> Response:
+    """Serve SentinelGraph logo as favicon."""
+    logo = Path("public/sg-logo.png")
+    if logo.exists():
+        return FileResponse(logo, media_type="image/png")
+    return Response(status_code=204)
 
 
 @app.get("/health")
