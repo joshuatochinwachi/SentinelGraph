@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Loader2, Send, ShieldCheck, Wrench } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api";
 import type { ChatResponse, ToolTraceItem, WatchlistWallet } from "@/lib/types";
 import { ErrorState, shortHex } from "@/components/ui";
 import { Reveal } from "@/components/MotionPrimitives";
 import { InvestigatorWalkthrough } from "@/components/InvestigatorWalkthrough";
+import { MarkdownMessage } from "@/components/MarkdownMessage";
 
 interface ChatTurn {
   role: "user" | "assistant";
@@ -28,6 +29,13 @@ export default function InvestigatePage() {
   const [error, setError] = useState<string | null>(null);
   const [wallets, setWallets] = useState<WatchlistWallet[]>([]);
   const [activeTrace, setActiveTrace] = useState<ToolTraceItem[]>([]);
+  const chatScrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (chatScrollRef.current) {
+      chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
+    }
+  }, [messages, loading]);
 
   useEffect(() => {
     api
@@ -102,10 +110,14 @@ export default function InvestigatePage() {
 
       <InvestigatorWalkthrough />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
         {/* Left: Conversation */}
-        <div className="lg:col-span-2 glass-panel rounded-2xl flex flex-col min-h-[460px] h-[65vh] lg:h-[68vh]">
-          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
+        <div className="lg:col-span-2 glass-panel rounded-2xl flex flex-col min-h-0 h-[540px] lg:h-[68vh]">
+          <div
+            ref={chatScrollRef}
+            data-lenis-prevent
+            className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4 overscroll-contain"
+          >
             {messages.length === 0 && (
               <div className="space-y-3 py-4">
                 <div className="text-xs text-sg-muted">Try a suggested investigation prompt:</div>
@@ -138,9 +150,13 @@ export default function InvestigatePage() {
                     ? "Analyst"
                     : `SentinelGraph AI (${m.meta?.provider}/${m.meta?.model})`}
                 </div>
-                <div className="whitespace-pre-wrap text-xs leading-relaxed text-white/90 break-words">
-                  {m.content}
-                </div>
+                {m.role === "user" ? (
+                  <div className="whitespace-pre-wrap text-xs leading-relaxed text-white/95 break-words">
+                    {m.content}
+                  </div>
+                ) : (
+                  <MarkdownMessage content={m.content} />
+                )}
 
                 {m.meta?.grounding && (
                   <div className="pt-2.5 border-t border-white/[0.08] flex flex-wrap items-center gap-2 text-[11px] font-mono">
@@ -201,13 +217,16 @@ export default function InvestigatePage() {
         </div>
 
         {/* Right: Tool Trace Panel */}
-        <div className="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col max-h-[360px] lg:max-h-none lg:h-[68vh]">
+        <div className="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col min-h-0 max-h-[380px] lg:max-h-none lg:h-[68vh]">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white/70 pb-3 border-b border-white/[0.08]">
             <Wrench className="w-3.5 h-3.5 text-[#00ff88]" />
             Tool Trace ({activeTrace.length})
           </div>
 
-          <div className="flex-1 overflow-y-auto pt-3 space-y-2.5">
+          <div
+            data-lenis-prevent
+            className="flex-1 min-h-0 overflow-y-auto pt-3 space-y-2.5 overscroll-contain"
+          >
             {activeTrace.length === 0 ? (
               <div className="text-xs text-sg-muted leading-relaxed">
                 Tool calls executed by the assistant for the latest turn will appear here with
