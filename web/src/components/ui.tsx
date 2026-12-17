@@ -3,7 +3,17 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Check, Copy, ExternalLink, ShieldAlert, Activity, MessageSquare, BookOpen } from "lucide-react";
+import {
+  Activity,
+  BookOpen,
+  Check,
+  Copy,
+  ExternalLink,
+  Menu,
+  MessageSquare,
+  ShieldAlert,
+  X,
+} from "lucide-react";
 
 export function shortHex(val: string, head = 6, tail = 4): string {
   if (!val || val.length <= head + tail + 2) return val;
@@ -30,28 +40,33 @@ export function AddressChip({
   };
 
   return (
-    <span className="inline-flex items-center gap-1.5 font-mono text-xs bg-sg-surface2 border border-sg-border rounded px-2 py-0.5 text-sg-text">
+    <span className="inline-flex items-center gap-1.5 font-mono text-xs bg-white/[0.04] border border-white/[0.09] rounded-md px-2 py-1 text-sg-text max-w-full">
       {linkToWallet ? (
-        <Link href={`/wallet/${address}`} className="hover:text-sg-accent transition-colors">
+        <Link
+          href={`/wallet/${address}`}
+          className="hover:text-[#00ff88] transition-colors truncate"
+        >
           {full ? address : shortHex(address)}
         </Link>
       ) : (
-        <span>{full ? address : shortHex(address)}</span>
+        <span className={full ? "break-all" : "truncate"}>
+          {full ? address : shortHex(address)}
+        </span>
       )}
       <button
         type="button"
         onClick={onCopy}
         title="Copy address"
-        className="text-sg-muted hover:text-sg-text transition-colors"
+        className="text-sg-muted hover:text-white transition-colors shrink-0 p-0.5"
       >
-        {copied ? <Check className="w-3 h-3 text-sg-pass" /> : <Copy className="w-3 h-3" />}
+        {copied ? <Check className="w-3 h-3 text-[#00ff88]" /> : <Copy className="w-3 h-3" />}
       </button>
       <a
         href={`https://etherscan.io/address/${address}`}
         target="_blank"
         rel="noreferrer"
         title="View on Etherscan"
-        className="text-sg-muted hover:text-sg-accent transition-colors"
+        className="text-sg-muted hover:text-[#00ff88] transition-colors shrink-0 p-0.5"
       >
         <ExternalLink className="w-3 h-3" />
       </a>
@@ -69,7 +84,7 @@ export function TxHashLink({ hash }: { hash: string }) {
   };
 
   return (
-    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-sg-accent">
+    <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[#00ff88]">
       <a
         href={`https://etherscan.io/tx/${hash}`}
         target="_blank"
@@ -83,9 +98,9 @@ export function TxHashLink({ hash }: { hash: string }) {
         type="button"
         onClick={onCopy}
         title="Copy tx hash"
-        className="text-sg-muted hover:text-sg-text"
+        className="text-sg-muted hover:text-white p-0.5"
       >
-        {copied ? <Check className="w-3 h-3 text-sg-pass" /> : <Copy className="w-3 h-3" />}
+        {copied ? <Check className="w-3 h-3 text-[#00ff88]" /> : <Copy className="w-3 h-3" />}
       </button>
     </span>
   );
@@ -94,28 +109,28 @@ export function TxHashLink({ hash }: { hash: string }) {
 const BAND_META: Record<string, { label: string; color: string; bg: string }> = {
   HIGH: {
     label: "Review priority: High",
-    color: "text-[#E5534B]",
+    color: "text-[#FF6B63]",
     bg: "bg-[#E5534B]/15 border-[#E5534B]/40",
   },
   ELEVATED: {
     label: "Review priority: Elevated",
-    color: "text-[#F08A3C]",
+    color: "text-[#FF9E57]",
     bg: "bg-[#F08A3C]/15 border-[#F08A3C]/40",
   },
   MODERATE: {
     label: "Review priority: Moderate",
-    color: "text-[#E3B341]",
+    color: "text-[#F2C94C]",
     bg: "bg-[#E3B341]/15 border-[#E3B341]/40",
   },
   LOW: {
     label: "Review priority: Low",
-    color: "text-[#3DBB8A]",
-    bg: "bg-[#3DBB8A]/15 border-[#3DBB8A]/40",
+    color: "text-[#00ff88]",
+    bg: "bg-[#00ff88]/10 border-[#00ff88]/35",
   },
   INSUFFICIENT_DATA: {
     label: "Insufficient data",
-    color: "text-[#9AA7B8]",
-    bg: "bg-[#7B8794]/15 border-[#7B8794]/40",
+    color: "text-white/65",
+    bg: "bg-white/[0.04] border-white/[0.12]",
   },
 };
 
@@ -124,7 +139,7 @@ export function BandChip({ band }: { band?: string | null }) {
   const meta = BAND_META[key] || BAND_META.INSUFFICIENT_DATA;
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded border text-xs font-medium ${meta.color} ${meta.bg}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-medium whitespace-nowrap ${meta.color} ${meta.bg}`}
     >
       {meta.label}
     </span>
@@ -135,10 +150,10 @@ export function EvidenceKindChip({ kind }: { kind: string }) {
   const isObserved = kind.toUpperCase() === "OBSERVED";
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded border text-[11px] font-mono uppercase tracking-wide ${
+      className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[10px] font-mono uppercase tracking-wider ${
         isObserved
-          ? "text-sg-observed bg-sg-observed/15 border-sg-observed/40"
-          : "text-sg-inferred bg-sg-inferred/15 border-sg-inferred/40"
+          ? "text-[#00ff88] bg-[#00ff88]/10 border-[#00ff88]/35"
+          : "text-[#C49BFF] bg-[#B58CFF]/15 border-[#B58CFF]/40"
       }`}
     >
       {kind.toUpperCase()}
@@ -150,20 +165,22 @@ export function CoverageBadge({ status }: { status?: string | null }) {
   const s = (status || "NONE").toUpperCase();
   const cls =
     s === "COMPLETE"
-      ? "text-sg-pass bg-sg-pass/10 border-sg-pass/40"
+      ? "text-[#00ff88] bg-[#00ff88]/10 border-[#00ff88]/30"
       : s === "PARTIAL" || s === "TRUNCATED"
-      ? "text-sg-warn bg-sg-warn/10 border-sg-warn/40"
-      : "text-sg-muted bg-sg-surface2 border-sg-border";
+      ? "text-[#F2C94C] bg-[#E3B341]/10 border-[#E3B341]/35"
+      : "text-white/60 bg-white/[0.04] border-white/[0.1]";
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded border text-[11px] font-mono ${cls}`}>
-      Coverage: {s}
+    <span
+      className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-mono whitespace-nowrap ${cls}`}
+    >
+      {s}
     </span>
   );
 }
 
 export function DataAsOf({ value, windowDays }: { value?: string | null; windowDays?: number | null }) {
   return (
-    <span className="text-xs font-mono text-sg-muted">
+    <span className="text-xs font-mono text-sg-muted break-all">
       {windowDays ? `Window: ${windowDays}d · ` : ""}
       data_as_of: {value ? new Date(value).toISOString().replace(".000Z", "Z") : "unavailable"}
     </span>
@@ -180,28 +197,37 @@ export function MetricCard({
   sub?: string;
 }) {
   return (
-    <div className="bg-sg-surface1 border border-sg-border rounded-lg p-4">
-      <div className="text-xs text-sg-muted uppercase tracking-wider">{label}</div>
-      <div className="mt-1.5 text-2xl font-semibold font-mono text-sg-text">{value}</div>
-      {sub && <div className="mt-1 text-xs text-sg-muted">{sub}</div>}
+    <div className="glass-panel glass-panel-hover rounded-2xl p-4 sm:p-5">
+      <div className="text-[11px] text-sg-muted uppercase tracking-wider font-medium">{label}</div>
+      <div className="mt-2 text-2xl sm:text-3xl font-semibold font-mono text-white tracking-tight">
+        {value}
+      </div>
+      {sub && <div className="mt-1.5 text-xs text-sg-muted truncate">{sub}</div>}
     </div>
   );
 }
 
 export function DisclaimerBar() {
   return (
-    <div className="border-t border-sg-border bg-sg-surface1/60 px-6 py-3 text-xs text-sg-muted">
-      SentinelGraph reports deterministic behavioural indicators and cited on-chain evidence for
-      analyst review. Findings do not constitute legal determinations or accusations of misconduct.
-    </div>
+    <footer className="border-t border-white/[0.08] bg-[#050505]/80 backdrop-blur-xl px-4 sm:px-6 py-4 text-xs text-sg-muted">
+      <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <span>
+          SentinelGraph reports deterministic behavioural indicators and cited on-chain evidence for
+          analyst review. Not legal determinations or accusations.
+        </span>
+        <span className="font-mono text-[11px] text-white/40 shrink-0">
+          ETH MAINNET · MCP 2026-07-28
+        </span>
+      </div>
+    </footer>
   );
 }
 
 export function EmptyState({ title, description }: { title: string; description: string }) {
   return (
-    <div className="bg-sg-surface1 border border-sg-border rounded-lg p-8 text-center">
-      <div className="text-sm font-medium text-sg-text">{title}</div>
-      <div className="mt-1 text-xs text-sg-muted max-w-md mx-auto">{description}</div>
+    <div className="glass-panel rounded-2xl p-8 text-center">
+      <div className="text-sm font-medium text-white">{title}</div>
+      <div className="mt-1.5 text-xs text-sg-muted max-w-md mx-auto">{description}</div>
     </div>
   );
 }
@@ -216,9 +242,9 @@ export function ErrorState({
   hint?: string;
 }) {
   return (
-    <div className="bg-sg-fail/10 border border-sg-fail/40 rounded-lg p-4 text-sm">
-      <div className="font-medium text-sg-fail">{title}</div>
-      <div className="mt-1 text-xs text-sg-text">{message}</div>
+    <div className="bg-[#E5534B]/10 border border-[#E5534B]/40 backdrop-blur-xl rounded-2xl p-4 text-sm">
+      <div className="font-medium text-[#FF6B63]">{title}</div>
+      <div className="mt-1 text-xs text-white/90">{message}</div>
       {hint && <div className="mt-1 text-xs text-sg-muted">{hint}</div>}
     </div>
   );
@@ -226,6 +252,8 @@ export function ErrorState({
 
 export function NavHeader() {
   const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   const links = [
     { href: "/", label: "Watchlist", icon: ShieldAlert },
     { href: "/investigate", label: "Investigate AI", icon: MessageSquare },
@@ -234,19 +262,24 @@ export function NavHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-sg-border bg-sg-bg/95 backdrop-blur">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#050505]/75 backdrop-blur-xl">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Link href="/" className="flex items-center gap-2 font-semibold text-sg-text">
-            <span className="w-2.5 h-2.5 rounded-full bg-sg-accent inline-block" />
-            <span>SentinelGraph</span>
+          <Link
+            href="/"
+            onClick={() => setMobileOpen(false)}
+            className="flex items-center gap-2.5 font-semibold text-white tracking-tight"
+          >
+            <span className="w-2.5 h-2.5 rounded-full bg-[#00ff88] shadow-[0_0_12px_rgba(0,255,136,0.8)] inline-block" />
+            <span className="text-base">SentinelGraph</span>
           </Link>
-          <span className="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-sg-surface2 border border-sg-border text-sg-muted">
+          <span className="hidden sm:inline-flex items-center text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#00ff88]/10 border border-[#00ff88]/25 text-[#00ff88]">
             ETH MAINNET
           </span>
         </div>
 
-        <nav className="flex items-center gap-1 sm:gap-2">
+        {/* Desktop Nav */}
+        <nav className="hidden md:flex items-center gap-1.5">
           {links.map((item) => {
             const Icon = item.icon;
             const active =
@@ -255,10 +288,10 @@ export function NavHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium transition-all ${
                   active
-                    ? "bg-sg-surface2 text-sg-accent border border-sg-border"
-                    : "text-sg-muted hover:text-sg-text hover:bg-sg-surface1"
+                    ? "bg-[#00ff88]/10 text-[#00ff88] border border-[#00ff88]/30 shadow-[0_0_16px_rgba(0,255,136,0.12)]"
+                    : "text-white/65 hover:text-white hover:bg-white/[0.05] border border-transparent"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -267,7 +300,43 @@ export function NavHeader() {
             );
           })}
         </nav>
+
+        {/* Mobile Menu Button */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen((v) => !v)}
+          aria-label="Toggle navigation menu"
+          className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/[0.04] border border-white/[0.08] text-white/80 hover:text-white"
+        >
+          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
       </div>
+
+      {/* Mobile Drawer */}
+      {mobileOpen && (
+        <nav className="md:hidden border-t border-white/[0.08] bg-[#050505]/95 backdrop-blur-2xl px-4 py-3 space-y-1.5">
+          {links.map((item) => {
+            const Icon = item.icon;
+            const active =
+              item.href === "/" ? pathname === "/" : pathname?.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileOpen(false)}
+                className={`flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-all ${
+                  active
+                    ? "bg-[#00ff88]/10 text-[#00ff88] border border-[#00ff88]/30"
+                    : "text-white/70 hover:text-white hover:bg-white/[0.04]"
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      )}
     </header>
   );
 }

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { api, ApiClientError } from "@/lib/api";
 import type { DqCheck, SystemStatus } from "@/lib/types";
 import { DataAsOf, ErrorState, MetricCard } from "@/components/ui";
+import { Reveal } from "@/components/MotionPrimitives";
 
 export default function StatusPage() {
   const [status, setStatus] = useState<SystemStatus | null>(null);
@@ -41,63 +42,73 @@ export default function StatusPage() {
     const u = st.toUpperCase();
     const cls =
       u === "PASS"
-        ? "text-sg-pass bg-sg-pass/10 border-sg-pass/40"
+        ? "text-[#00ff88] bg-[#00ff88]/10 border-[#00ff88]/35"
         : u === "WARN"
-        ? "text-sg-warn bg-sg-warn/10 border-sg-warn/40"
-        : "text-sg-fail bg-sg-fail/10 border-sg-fail/40";
-    return <span className={`px-2 py-0.5 rounded border text-[11px] font-mono ${cls}`}>{u}</span>;
+        ? "text-[#F2C94C] bg-[#E3B341]/10 border-[#E3B341]/35"
+        : "text-[#FF6B63] bg-[#E5534B]/15 border-[#E5534B]/40";
+    return <span className={`px-2.5 py-0.5 rounded-full border text-[11px] font-mono ${cls}`}>{u}</span>;
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold text-sg-text">Pipeline &amp; Data Quality Status</h1>
+    <div className="space-y-6 sm:space-y-8">
+      <Reveal>
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+          Pipeline &amp; Data Quality Status
+        </h1>
         <DataAsOf value={dataAsOf} />
-      </div>
+      </Reveal>
 
       {error && <ErrorState message={error} />}
 
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <MetricCard label="Covered Wallets" value={status?.watched_or_covered_wallets ?? "—"} />
-        <MetricCard
-          label="Core Transactions"
-          value={(status?.core_transactions ?? 0).toLocaleString()}
-        />
-        <MetricCard
-          label="Ruleset Version"
-          value={rulesetVer}
-          sub={`sha256: ${rulesetHash.slice(0, 14)}…`}
-        />
-        <MetricCard
-          label="DQ Checks Tracked"
-          value={dqChecks.length}
-          sub={`Pass: ${dqChecks.filter((c) => c.status === "PASS").length}`}
-        />
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <Reveal delay={0.05}>
+          <MetricCard label="Covered Wallets" value={status?.watched_or_covered_wallets ?? "—"} />
+        </Reveal>
+        <Reveal delay={0.1}>
+          <MetricCard
+            label="Core Transactions"
+            value={(status?.core_transactions ?? 0).toLocaleString()}
+          />
+        </Reveal>
+        <Reveal delay={0.15}>
+          <MetricCard
+            label="Ruleset Version"
+            value={rulesetVer}
+            sub={`sha256: ${rulesetHash.slice(0, 14)}…`}
+          />
+        </Reveal>
+        <Reveal delay={0.2}>
+          <MetricCard
+            label="DQ Checks Tracked"
+            value={dqChecks.length}
+            sub={`Pass: ${dqChecks.filter((c) => c.status === "PASS").length}`}
+          />
+        </Reveal>
       </div>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-sg-text uppercase tracking-wider">
+      <Reveal delay={0.22} className="space-y-3">
+        <h2 className="text-xs font-semibold text-white/75 uppercase tracking-wider">
           Label Snapshots
         </h2>
-        <div className="overflow-x-auto bg-sg-surface1 border border-sg-border rounded-lg">
+        <div className="overflow-x-auto glass-panel rounded-2xl">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-sg-border bg-sg-surface2/60 text-sg-muted">
+            <thead className="border-b border-white/[0.08] bg-white/[0.02] text-white/55">
               <tr>
-                <th className="px-4 py-2.5">Source</th>
-                <th className="px-4 py-2.5">Published At</th>
-                <th className="px-4 py-2.5 text-right">Records</th>
-                <th className="px-4 py-2.5">SHA-256</th>
+                <th className="px-4 py-3">Source</th>
+                <th className="px-4 py-3">Published At</th>
+                <th className="px-4 py-3 text-right">Records</th>
+                <th className="px-4 py-3">SHA-256</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-sg-border">
+            <tbody className="divide-y divide-white/[0.06]">
               {(status?.label_snapshots || []).map((ls, i) => (
-                <tr key={i}>
-                  <td className="px-4 py-2.5 font-medium text-sg-text">{ls.source}</td>
-                  <td className="px-4 py-2.5 font-mono text-sg-muted">
+                <tr key={i} className="hover:bg-[#00ff88]/[0.03]">
+                  <td className="px-4 py-3 font-medium text-white">{ls.source}</td>
+                  <td className="px-4 py-3 font-mono text-sg-muted">
                     {ls.published_at ? new Date(ls.published_at).toISOString().slice(0, 10) : "—"}
                   </td>
-                  <td className="px-4 py-2.5 text-right font-mono">{ls.record_count ?? "—"}</td>
-                  <td className="px-4 py-2.5 font-mono text-sg-muted">
+                  <td className="px-4 py-3 text-right font-mono">{ls.record_count ?? "—"}</td>
+                  <td className="px-4 py-3 font-mono text-sg-muted">
                     {ls.sha256 ? `${ls.sha256.slice(0, 16)}…` : "—"}
                   </td>
                 </tr>
@@ -112,33 +123,33 @@ export default function StatusPage() {
             </tbody>
           </table>
         </div>
-      </section>
+      </Reveal>
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-sg-text uppercase tracking-wider">
+      <Reveal delay={0.26} className="space-y-3">
+        <h2 className="text-xs font-semibold text-white/75 uppercase tracking-wider">
           Latest Data Quality Checks
         </h2>
-        <div className="overflow-x-auto bg-sg-surface1 border border-sg-border rounded-lg">
+        <div className="overflow-x-auto glass-panel rounded-2xl">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-sg-border bg-sg-surface2/60 text-sg-muted">
+            <thead className="border-b border-white/[0.08] bg-white/[0.02] text-white/55">
               <tr>
-                <th className="px-4 py-2.5">Check</th>
-                <th className="px-4 py-2.5">Scope</th>
-                <th className="px-4 py-2.5">Status</th>
-                <th className="px-4 py-2.5">Observed</th>
-                <th className="px-4 py-2.5">Checked At</th>
+                <th className="px-4 py-3">Check</th>
+                <th className="px-4 py-3">Scope</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Observed</th>
+                <th className="px-4 py-3">Checked At</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-sg-border">
+            <tbody className="divide-y divide-white/[0.06]">
               {dqChecks.map((c) => (
-                <tr key={c.check_name}>
-                  <td className="px-4 py-2.5 font-mono text-sg-text">{c.check_name}</td>
-                  <td className="px-4 py-2.5 font-mono text-sg-muted">{c.scope}</td>
-                  <td className="px-4 py-2.5">{dqBadge(c.status)}</td>
-                  <td className="px-4 py-2.5 font-mono text-sg-muted">
+                <tr key={c.check_name} className="hover:bg-[#00ff88]/[0.03]">
+                  <td className="px-4 py-3 font-mono text-white">{c.check_name}</td>
+                  <td className="px-4 py-3 font-mono text-sg-muted">{c.scope}</td>
+                  <td className="px-4 py-3">{dqBadge(c.status)}</td>
+                  <td className="px-4 py-3 font-mono text-sg-muted">
                     {typeof c.observed === "object" ? JSON.stringify(c.observed) : String(c.observed)}
                   </td>
-                  <td className="px-4 py-2.5 font-mono text-sg-muted">
+                  <td className="px-4 py-3 font-mono text-sg-muted">
                     {new Date(c.checked_at).toLocaleString()}
                   </td>
                 </tr>
@@ -153,7 +164,7 @@ export default function StatusPage() {
             </tbody>
           </table>
         </div>
-      </section>
+      </Reveal>
     </div>
   );
 }

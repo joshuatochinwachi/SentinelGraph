@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Search, ArrowUpDown, RefreshCw } from "lucide-react";
+import { ArrowRight, ArrowUpDown, RefreshCw, Search, Sparkles } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api";
 import type { SystemStatus, WatchlistWallet } from "@/lib/types";
 import {
@@ -15,6 +15,7 @@ import {
   ErrorState,
   MetricCard,
 } from "@/components/ui";
+import { Reveal } from "@/components/MotionPrimitives";
 
 const BANDS = ["ALL", "HIGH", "ELEVATED", "MODERATE", "LOW", "INSUFFICIENT_DATA"] as const;
 
@@ -96,82 +97,102 @@ export default function DashboardPage() {
     : "—";
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-semibold text-sg-text">Watchlist &amp; Coverage</h1>
+    <div className="space-y-6 sm:space-y-8">
+      {/* Hero Header */}
+      <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00ff88]/10 border border-[#00ff88]/25 text-[#00ff88] text-[11px] font-mono">
+            <Sparkles className="w-3 h-3" />
+            REAL ON-CHAIN EVIDENCE · ZERO FABRICATED DATA
+          </div>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+            Watchlist &amp; Coverage
+          </h1>
           <DataAsOf value={dataAsOf} />
         </div>
         <button
           type="button"
           onClick={loadData}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-sg-surface1 border border-sg-border text-xs text-sg-text hover:bg-sg-surface2 self-start"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl glass-panel glass-panel-hover text-xs font-medium text-white self-start sm:self-auto min-h-[40px]"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-          Refresh
+          <RefreshCw className={`w-3.5 h-3.5 text-[#00ff88] ${loading ? "animate-spin" : ""}`} />
+          Refresh Feed
         </button>
-      </div>
+      </Reveal>
 
-      <form onSubmit={onSearchSubmit} className="flex flex-col sm:flex-row gap-2">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-sg-muted absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Filter watchlist or enter any 0x... Ethereum address to inspect / ingest"
-            className="w-full pl-9 pr-4 py-2.5 rounded-lg bg-sg-surface1 border border-sg-border text-sm font-mono text-sg-text placeholder:text-sg-muted focus:outline-none focus:border-sg-accent"
+      {/* Search Bar */}
+      <Reveal delay={0.05}>
+        <form onSubmit={onSearchSubmit} className="flex flex-col sm:flex-row gap-2.5">
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 text-sg-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Filter watchlist or paste any 0x... Ethereum address to inspect / ingest"
+              className="w-full pl-10 pr-4 py-3 rounded-xl glass-panel text-sm font-mono text-white placeholder:text-white/40 focus:outline-none focus:border-[#00ff88]/50 transition-colors"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={!/^0x[a-fA-F0-9]{40}$/.test(searchInput.trim())}
+            className="px-5 py-3 rounded-xl bg-[#00ff88] text-[#050505] text-xs font-semibold hover:bg-[#00e077] disabled:opacity-35 disabled:cursor-not-allowed transition-all shadow-[0_0_20px_rgba(0,255,136,0.2)] min-h-[44px]"
+          >
+            Inspect Address
+          </button>
+        </form>
+      </Reveal>
+
+      {/* KPI Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <Reveal delay={0.08}>
+          <MetricCard
+            label="Wallets Covered"
+            value={wallets.length}
+            sub={`High / Elevated: ${bandCounts.HIGH + bandCounts.ELEVATED}`}
           />
-        </div>
-        <button
-          type="submit"
-          disabled={!/^0x[a-fA-F0-9]{40}$/.test(searchInput.trim())}
-          className="px-4 py-2.5 rounded-lg bg-sg-accent text-sg-bg text-xs font-semibold hover:bg-sg-accentStrong disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-        >
-          Inspect Address
-        </button>
-      </form>
-
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <MetricCard
-          label="Wallets Covered"
-          value={wallets.length}
-          sub={`High/Elevated: ${bandCounts.HIGH + bandCounts.ELEVATED}`}
-        />
-        <MetricCard
-          label="Moderate / Low"
-          value={`${bandCounts.MODERATE} / ${bandCounts.LOW}`}
-          sub={`Insufficient data: ${bandCounts.INSUFFICIENT_DATA}`}
-        />
-        <MetricCard
-          label="OFAC Label Snapshot"
-          value={snapDate}
-          sub={`${snap?.source || "OFAC SDN"} (${snap?.record_count ?? 0} addrs)`}
-        />
-        <MetricCard
-          label="Core Transactions"
-          value={(status?.core_transactions ?? 0).toLocaleString()}
-          sub={
-            status?.latest_coverage_at
-              ? `Coverage: ${new Date(status.latest_coverage_at).toLocaleDateString()}`
-              : "Live Postgres"
-          }
-        />
+        </Reveal>
+        <Reveal delay={0.12}>
+          <MetricCard
+            label="Moderate / Low"
+            value={`${bandCounts.MODERATE} / ${bandCounts.LOW}`}
+            sub={`Insufficient data: ${bandCounts.INSUFFICIENT_DATA}`}
+          />
+        </Reveal>
+        <Reveal delay={0.16}>
+          <MetricCard
+            label="OFAC Label Snapshot"
+            value={snapDate}
+            sub={`${snap?.source || "OFAC SDN"} (${snap?.record_count ?? 0} addrs)`}
+          />
+        </Reveal>
+        <Reveal delay={0.2}>
+          <MetricCard
+            label="Core Transactions"
+            value={(status?.core_transactions ?? 0).toLocaleString()}
+            sub={
+              status?.latest_coverage_at
+                ? `Updated ${new Date(status.latest_coverage_at).toLocaleDateString()}`
+                : "Live Railway Postgres"
+            }
+          />
+        </Reveal>
       </div>
 
       {error && <ErrorState message={error} />}
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      {/* Filter Pills + Sort */}
+      <Reveal delay={0.22} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1.5">
           {BANDS.map((b) => (
             <button
               key={b}
               type="button"
               onClick={() => setBandFilter(b)}
-              className={`px-2.5 py-1 rounded text-xs font-mono border transition-colors ${
+              className={`px-3 py-1.5 rounded-full text-[11px] font-mono border transition-all min-h-[34px] ${
                 bandFilter === b
-                  ? "bg-sg-surface2 border-sg-accent text-sg-accent"
-                  : "bg-sg-surface1 border-sg-border text-sg-muted hover:text-sg-text"
+                  ? "bg-[#00ff88]/15 border-[#00ff88]/45 text-[#00ff88]"
+                  : "glass-panel text-white/60 hover:text-white"
               }`}
             >
               {b}
@@ -182,75 +203,109 @@ export default function DashboardPage() {
         <button
           type="button"
           onClick={() => setSortDesc((v) => !v)}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs bg-sg-surface1 border border-sg-border text-sg-muted hover:text-sg-text"
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full text-xs glass-panel glass-panel-hover text-white/75 self-start sm:self-auto min-h-[34px]"
         >
-          <ArrowUpDown className="w-3.5 h-3.5" />
+          <ArrowUpDown className="w-3.5 h-3.5 text-[#00ff88]" />
           Score {sortDesc ? "Desc" : "Asc"}
         </button>
-      </div>
+      </Reveal>
 
+      {/* Watchlist Data */}
       {loading ? (
-        <div className="bg-sg-surface1 border border-sg-border rounded-lg p-8 text-center text-xs text-sg-muted">
-          Loading watchlist...
+        <div className="glass-panel rounded-2xl p-10 text-center text-xs font-mono text-sg-muted">
+          Loading Ethereum mainnet watchlist...
         </div>
       ) : filtered.length === 0 ? (
         <EmptyState
           title="No wallets match this filter"
-          description="Clear the band filter or enter any 0x40 hex Ethereum address above to inspect or request ingestion."
+          description="Clear the band filter or paste any 0x40 hex Ethereum address above to inspect or request ingestion."
         />
       ) : (
-        <div className="overflow-x-auto bg-sg-surface1 border border-sg-border rounded-lg">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-sg-border bg-sg-surface2/60 text-sg-muted uppercase tracking-wider">
-              <tr>
-                <th className="px-4 py-3">Address</th>
-                <th className="px-4 py-3">Kind / Class</th>
-                <th className="px-4 py-3">Review Priority</th>
-                <th className="px-4 py-3 text-right">Score</th>
-                <th className="px-4 py-3 text-right">Movements</th>
-                <th className="px-4 py-3">Coverage</th>
-                <th className="px-4 py-3">Last Scored</th>
-                <th className="px-4 py-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-sg-border">
-              {filtered.map((w) => (
-                <tr key={w.address} className="hover:bg-sg-surface2/40 transition-colors">
-                  <td className="px-4 py-3">
-                    <AddressChip address={w.address} linkToWallet />
-                  </td>
-                  <td className="px-4 py-3 font-mono text-sg-muted">
-                    {w.address_kind || "UNKNOWN"}
-                    {w.entity_class && w.entity_class !== "NONE" ? ` · ${w.entity_class}` : ""}
-                  </td>
-                  <td className="px-4 py-3">
-                    <BandChip band={w.band} />
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono font-semibold text-sg-text">
+        <>
+          {/* Mobile Cards (< md) */}
+          <div className="grid grid-cols-1 gap-3 md:hidden">
+            {filtered.map((w) => (
+              <Link
+                key={w.address}
+                href={`/wallet/${w.address}`}
+                className="glass-panel glass-panel-hover rounded-2xl p-4 space-y-3 block"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <AddressChip address={w.address} />
+                  <span className="font-mono text-sm font-semibold text-white">
                     {w.score !== null && w.score !== undefined ? Number(w.score).toFixed(2) : "—"}
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono text-sg-muted">
-                    {w.movement_count.toLocaleString()}
-                  </td>
-                  <td className="px-4 py-3">
-                    <CoverageBadge status={w.coverage_status} />
-                  </td>
-                  <td className="px-4 py-3 font-mono text-sg-muted">
-                    {w.computed_at ? new Date(w.computed_at).toLocaleString() : "—"}
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <Link
-                      href={`/wallet/${w.address}`}
-                      className="text-sg-accent hover:underline font-medium"
-                    >
-                      Open →
-                    </Link>
-                  </td>
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <BandChip band={w.band} />
+                  <CoverageBadge status={w.coverage_status} />
+                </div>
+                <div className="flex items-center justify-between text-[11px] font-mono text-sg-muted pt-1 border-t border-white/[0.06]">
+                  <span>
+                    {w.address_kind} · {w.movement_count.toLocaleString()} movs
+                  </span>
+                  <span className="text-[#00ff88] inline-flex items-center gap-1">
+                    Open <ArrowRight className="w-3 h-3" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          {/* Desktop / Tablet Table (>= md) */}
+          <Reveal delay={0.24} className="hidden md:block overflow-x-auto glass-panel rounded-2xl">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-white/[0.08] bg-white/[0.02] text-white/55 uppercase tracking-wider">
+                <tr>
+                  <th className="px-4 py-3.5">Address</th>
+                  <th className="px-4 py-3.5">Kind / Class</th>
+                  <th className="px-4 py-3.5">Review Priority</th>
+                  <th className="px-4 py-3.5 text-right">Score</th>
+                  <th className="px-4 py-3.5 text-right">Movements</th>
+                  <th className="px-4 py-3.5">Coverage</th>
+                  <th className="px-4 py-3.5">Last Scored</th>
+                  <th className="px-4 py-3.5 text-right">Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-white/[0.06]">
+                {filtered.map((w) => (
+                  <tr key={w.address} className="hover:bg-[#00ff88]/[0.03] transition-colors">
+                    <td className="px-4 py-3.5">
+                      <AddressChip address={w.address} linkToWallet />
+                    </td>
+                    <td className="px-4 py-3.5 font-mono text-sg-muted">
+                      {w.address_kind || "UNKNOWN"}
+                      {w.entity_class && w.entity_class !== "NONE" ? ` · ${w.entity_class}` : ""}
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <BandChip band={w.band} />
+                    </td>
+                    <td className="px-4 py-3.5 text-right font-mono font-semibold text-white">
+                      {w.score !== null && w.score !== undefined ? Number(w.score).toFixed(2) : "—"}
+                    </td>
+                    <td className="px-4 py-3.5 text-right font-mono text-sg-muted">
+                      {w.movement_count.toLocaleString()}
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <CoverageBadge status={w.coverage_status} />
+                    </td>
+                    <td className="px-4 py-3.5 font-mono text-sg-muted">
+                      {w.computed_at ? new Date(w.computed_at).toLocaleString() : "—"}
+                    </td>
+                    <td className="px-4 py-3.5 text-right">
+                      <Link
+                        href={`/wallet/${w.address}`}
+                        className="inline-flex items-center gap-1 text-[#00ff88] hover:underline font-medium"
+                      >
+                        Open <ArrowRight className="w-3 h-3" />
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Reveal>
+        </>
       )}
     </div>
   );

@@ -26,6 +26,7 @@ import {
   MetricCard,
   TxHashLink,
 } from "@/components/ui";
+import { Reveal } from "@/components/MotionPrimitives";
 
 type TabKey = "overview" | "findings" | "relationships" | "transactions" | "method";
 
@@ -165,7 +166,7 @@ export default function WalletDetailPage() {
 
   if (loading) {
     return (
-      <div className="bg-sg-surface1 border border-sg-border rounded-lg p-8 text-center text-xs text-sg-muted">
+      <div className="glass-panel rounded-2xl p-10 text-center text-xs font-mono text-sg-muted">
         Loading wallet intelligence for {address}...
       </div>
     );
@@ -174,14 +175,14 @@ export default function WalletDetailPage() {
   if (notIngested) {
     return (
       <div className="space-y-4">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-sg-muted hover:text-sg-text">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-sg-muted hover:text-white">
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Watchlist
         </Link>
-        <div className="bg-sg-surface1 border border-sg-border rounded-lg p-6 space-y-4">
+        <div className="glass-panel rounded-2xl p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
-              <h1 className="text-lg font-semibold text-sg-text">Wallet Not Yet Ingested</h1>
-              <div className="mt-1">
+              <h1 className="text-lg font-semibold text-white">Wallet Not Yet Ingested</h1>
+              <div className="mt-1.5">
                 <AddressChip address={address} full />
               </div>
             </div>
@@ -189,20 +190,20 @@ export default function WalletDetailPage() {
               type="button"
               onClick={handleRequestIngestion}
               disabled={ingesting}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sg-accent text-sg-bg text-xs font-semibold hover:bg-sg-accentStrong disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#00ff88] text-[#050505] text-xs font-semibold hover:bg-[#00e077] disabled:opacity-50 min-h-[40px]"
             >
               {ingesting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
               {ingesting ? "Ingesting..." : "Request Ingestion (180d)"}
             </button>
           </div>
-          <p className="text-xs text-sg-muted">
+          <p className="text-xs text-sg-muted leading-relaxed">
             SentinelGraph does not fabricate or guess wallet metrics. Request ingestion to fetch
             Ethereum mainnet history from Etherscan, normalize movements, and compute deterministic risk findings.
           </p>
           {job && (
-            <div className="bg-sg-surface2 border border-sg-border rounded p-3 text-xs font-mono">
-              Job {job.job_id}: <span className="text-sg-accent">{job.status}</span>
-              {job.error && <div className="text-sg-fail mt-1">{job.error}</div>}
+            <div className="bg-white/[0.04] border border-white/[0.08] rounded-xl p-3 text-xs font-mono">
+              Job {job.job_id}: <span className="text-[#00ff88]">{job.status}</span>
+              {job.error && <div className="text-[#FF6B63] mt-1">{job.error}</div>}
             </div>
           )}
           {error && <ErrorState message={error} />}
@@ -227,33 +228,33 @@ export default function WalletDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-sg-muted hover:text-sg-text">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-sg-muted hover:text-white">
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Watchlist
         </Link>
         <Link
           href={`/investigate?wallet=${address}`}
-          className="text-xs text-sg-accent hover:underline font-medium"
+          className="text-xs text-[#00ff88] hover:underline font-medium"
         >
           Ask AI Investigator about this wallet →
         </Link>
       </div>
 
       {/* Header */}
-      <div className="bg-sg-surface1 border border-sg-border rounded-lg p-5 space-y-4">
+      <Reveal className="glass-panel rounded-2xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div className="space-y-2">
+          <div className="space-y-2.5 min-w-0">
             <AddressChip address={address} full />
             <div className="flex flex-wrap items-center gap-2">
               <BandChip band={risk.band} />
               <CoverageBadge status={cov?.status || risk.coverage_status} />
-              <span className="text-xs font-mono px-2 py-0.5 rounded bg-sg-surface2 border border-sg-border text-sg-muted">
+              <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.09] text-sg-muted">
                 {profile.address_kind || "UNKNOWN"} · {profile.entity_class || "NONE"}
               </span>
               {warnings.map((w) => (
                 <span
                   key={w}
-                  className="text-[11px] font-mono px-2 py-0.5 rounded bg-sg-warn/10 border border-sg-warn/40 text-sg-warn"
+                  className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-[#E3B341]/10 border border-[#E3B341]/35 text-[#F2C94C]"
                 >
                   {w}
                 </span>
@@ -261,10 +262,10 @@ export default function WalletDetailPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="text-right">
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4">
+            <div className="sm:text-right">
               <div className="text-[11px] uppercase tracking-wider text-sg-muted">Risk Score</div>
-              <div className="text-3xl font-mono font-bold text-sg-text">
+              <div className="text-3xl font-mono font-bold text-white">
                 {risk.score !== null && risk.score !== undefined
                   ? Number(risk.score).toFixed(2)
                   : "—"}
@@ -272,16 +273,16 @@ export default function WalletDetailPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-1 bg-sg-surface2 border border-sg-border rounded-lg p-1">
+            <div className="flex items-center gap-1 bg-white/[0.04] border border-white/[0.08] rounded-xl p-1">
               {[30, 90, 180].map((d) => (
                 <button
                   key={d}
                   type="button"
                   onClick={() => setWindowDays(d)}
-                  className={`px-2.5 py-1 rounded text-xs font-mono ${
+                  className={`px-3 py-1.5 rounded-lg text-xs font-mono transition-colors ${
                     windowDays === d
-                      ? "bg-sg-accent text-sg-bg font-semibold"
-                      : "text-sg-muted hover:text-sg-text"
+                      ? "bg-[#00ff88] text-[#050505] font-semibold"
+                      : "text-white/65 hover:text-white"
                   }`}
                 >
                   {d}d
@@ -291,14 +292,14 @@ export default function WalletDetailPage() {
           </div>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-sg-border text-xs text-sg-muted">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-white/[0.08] text-xs text-sg-muted">
           <DataAsOf value={dataAsOf || risk.computed_at} windowDays={windowDays} />
           <span className="font-mono">Ruleset {risk.ruleset_version}</span>
         </div>
-      </div>
+      </Reveal>
 
-      {/* Tabs */}
-      <div className="flex flex-wrap gap-1 border-b border-sg-border">
+      {/* Scrollable Tabs */}
+      <div className="flex gap-1 border-b border-white/[0.08] overflow-x-auto scrollbar-hide">
         {(
           [
             ["overview", "Overview"],
@@ -312,10 +313,10 @@ export default function WalletDetailPage() {
             key={k}
             type="button"
             onClick={() => setTab(k)}
-            className={`px-4 py-2 text-xs font-medium border-b-2 transition-colors ${
+            className={`px-4 py-2.5 text-xs font-medium border-b-2 whitespace-nowrap transition-colors ${
               tab === k
-                ? "border-sg-accent text-sg-accent"
-                : "border-transparent text-sg-muted hover:text-sg-text"
+                ? "border-[#00ff88] text-[#00ff88]"
+                : "border-transparent text-white/60 hover:text-white"
             }`}
           >
             {label}
@@ -326,7 +327,7 @@ export default function WalletDetailPage() {
       {/* Tab 1: Overview */}
       {tab === "overview" && (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <MetricCard
               label="Total Transactions"
               value={m["M-01_tx_count_total"] ?? 0}
@@ -371,7 +372,7 @@ export default function WalletDetailPage() {
             />
           </div>
 
-          <div className="bg-sg-surface1 border border-sg-border rounded-lg p-4 space-y-2">
+          <div className="glass-panel rounded-2xl p-5 space-y-2.5">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-sg-muted">
               Known Protocol Interactions
             </h3>
@@ -384,10 +385,10 @@ export default function WalletDetailPage() {
                 {protocols.map((p) => (
                   <div
                     key={p.protocol}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded bg-sg-surface2 border border-sg-border text-xs"
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-xs"
                   >
-                    <span className="font-medium text-sg-text">{p.protocol}</span>
-                    <span className="font-mono text-sg-muted">({p.count} txs)</span>
+                    <span className="font-medium text-white">{p.protocol}</span>
+                    <span className="font-mono text-[#00ff88]">({p.count} txs)</span>
                   </div>
                 ))}
               </div>
@@ -417,17 +418,17 @@ export default function WalletDetailPage() {
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs">
-              <Network className="w-4 h-4 text-sg-accent" />
-              <span className="font-medium">Ego Graph Depth:</span>
+              <Network className="w-4 h-4 text-[#00ff88]" />
+              <span className="font-medium text-white">Ego Graph Depth:</span>
               {[1, 2].map((d) => (
                 <button
                   key={d}
                   type="button"
                   onClick={() => setDepth(d)}
-                  className={`px-2.5 py-1 rounded font-mono border ${
+                  className={`px-3 py-1 rounded-full font-mono border ${
                     depth === d
-                      ? "bg-sg-surface2 border-sg-accent text-sg-accent"
-                      : "bg-sg-surface1 border-sg-border text-sg-muted"
+                      ? "bg-[#00ff88]/15 border-[#00ff88]/45 text-[#00ff88]"
+                      : "glass-panel text-white/60"
                   }`}
                 >
                   {d}-hop
@@ -435,34 +436,34 @@ export default function WalletDetailPage() {
               ))}
             </div>
             {rels?.truncated && (
-              <span className="text-xs font-mono text-sg-warn">
+              <span className="text-xs font-mono text-[#F2C94C]">
                 Graph truncated to bounded node limit
               </span>
             )}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="bg-sg-surface1 border border-sg-border rounded-lg p-4 space-y-3">
+            <div className="glass-panel rounded-2xl p-5 space-y-3">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-sg-muted">
                 Top Counterparties ({counterparties.length})
               </h3>
               <div className="overflow-x-auto max-h-80">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-sg-border text-sg-muted">
+                  <thead className="border-b border-white/[0.08] text-white/55">
                     <tr>
                       <th className="py-2">Address</th>
                       <th className="py-2 text-right">Txs</th>
                       <th className="py-2 text-right">In / Out</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-sg-border">
+                  <tbody className="divide-y divide-white/[0.06]">
                     {counterparties.map((cp) => (
                       <tr key={cp.counterparty}>
-                        <td className="py-2">
+                        <td className="py-2.5">
                           <AddressChip address={cp.counterparty} linkToWallet />
                         </td>
-                        <td className="py-2 text-right font-mono">{cp.tx_count}</td>
-                        <td className="py-2 text-right font-mono text-sg-muted">
+                        <td className="py-2.5 text-right font-mono">{cp.tx_count}</td>
+                        <td className="py-2.5 text-right font-mono text-sg-muted">
                           {cp.in_count} / {cp.out_count}
                         </td>
                       </tr>
@@ -472,29 +473,29 @@ export default function WalletDetailPage() {
               </div>
             </div>
 
-            <div className="bg-sg-surface1 border border-sg-border rounded-lg p-4 space-y-3">
+            <div className="glass-panel rounded-2xl p-5 space-y-3">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-sg-muted">
                 Common Counterparties Comparison
               </h3>
-              <form onSubmit={handleCompare} className="flex gap-2">
+              <form onSubmit={handleCompare} className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
                   value={compareAddr}
                   onChange={(e) => setCompareAddr(e.target.value)}
                   placeholder="0x... second address"
-                  className="flex-1 px-3 py-1.5 rounded bg-sg-surface2 border border-sg-border text-xs font-mono text-sg-text"
+                  className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/[0.09] text-xs font-mono text-white"
                 />
                 <button
                   type="submit"
-                  className="px-3 py-1.5 rounded bg-sg-accent text-sg-bg text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl bg-[#00ff88] text-[#050505] text-xs font-semibold"
                 >
                   Compare
                 </button>
               </form>
-              {compareErr && <div className="text-xs text-sg-fail">{compareErr}</div>}
+              {compareErr && <div className="text-xs text-[#FF6B63]">{compareErr}</div>}
               {commonRes && (
                 <div className="space-y-2 text-xs">
-                  <div className="font-mono text-sg-text">
+                  <div className="font-mono text-white">
                     Shared: {commonRes.shared_count} · Jaccard:{" "}
                     {commonRes.jaccard_similarity.toFixed(4)}
                   </div>
@@ -507,7 +508,7 @@ export default function WalletDetailPage() {
               )}
 
               {(rels?.connected_groups || []).length > 0 && (
-                <div className="pt-3 border-t border-sg-border space-y-2">
+                <div className="pt-3 border-t border-white/[0.08] space-y-2">
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-semibold text-sg-muted uppercase">
                       Connected Groups
@@ -517,10 +518,10 @@ export default function WalletDetailPage() {
                   {rels?.connected_groups?.map((g) => (
                     <div
                       key={g.group_id}
-                      className="p-2 rounded bg-sg-surface2 border border-sg-border text-xs space-y-1"
+                      className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs space-y-1.5"
                     >
-                      <div className="font-mono text-sg-inferred">{g.reason}</div>
-                      <div className="flex flex-wrap gap-1">
+                      <div className="font-mono text-[#C49BFF]">{g.reason}</div>
+                      <div className="flex flex-wrap gap-1.5">
                         {g.members.slice(0, 6).map((mAddr) => (
                           <AddressChip key={mAddr} address={mAddr} linkToWallet />
                         ))}
@@ -543,10 +544,10 @@ export default function WalletDetailPage() {
                 key={d || "ALL"}
                 type="button"
                 onClick={() => setTxDir(d)}
-                className={`px-3 py-1 rounded text-xs font-mono border ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-mono border ${
                   txDir === d
-                    ? "bg-sg-surface2 border-sg-accent text-sg-accent"
-                    : "bg-sg-surface1 border-sg-border text-sg-muted"
+                    ? "bg-[#00ff88]/15 border-[#00ff88]/45 text-[#00ff88]"
+                    : "glass-panel text-white/60"
                 }`}
               >
                 {d || "ALL"}
@@ -554,35 +555,35 @@ export default function WalletDetailPage() {
             ))}
           </div>
 
-          <div className="overflow-x-auto bg-sg-surface1 border border-sg-border rounded-lg">
+          <div className="overflow-x-auto glass-panel rounded-2xl">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-sg-border bg-sg-surface2/60 text-sg-muted">
+              <thead className="border-b border-white/[0.08] bg-white/[0.02] text-white/55">
                 <tr>
-                  <th className="px-4 py-2.5">Time (UTC)</th>
-                  <th className="px-4 py-2.5">Tx Hash</th>
-                  <th className="px-4 py-2.5">Dir</th>
-                  <th className="px-4 py-2.5">From</th>
-                  <th className="px-4 py-2.5">To</th>
-                  <th className="px-4 py-2.5 text-right">Amount</th>
+                  <th className="px-4 py-3">Time (UTC)</th>
+                  <th className="px-4 py-3">Tx Hash</th>
+                  <th className="px-4 py-3">Dir</th>
+                  <th className="px-4 py-3">From</th>
+                  <th className="px-4 py-3">To</th>
+                  <th className="px-4 py-3 text-right">Amount</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-sg-border">
+              <tbody className="divide-y divide-white/[0.06]">
                 {txs.map((t, idx) => (
-                  <tr key={`${t.tx_hash}-${idx}`} className="hover:bg-sg-surface2/40">
-                    <td className="px-4 py-2.5 font-mono text-sg-muted">
+                  <tr key={`${t.tx_hash}-${idx}`} className="hover:bg-[#00ff88]/[0.03]">
+                    <td className="px-4 py-3 font-mono text-sg-muted whitespace-nowrap">
                       {new Date(t.block_time).toISOString().replace(".000Z", "Z")}
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-4 py-3">
                       <TxHashLink hash={t.tx_hash} />
                     </td>
-                    <td className="px-4 py-2.5 font-mono">{t.direction}</td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-4 py-3 font-mono">{t.direction}</td>
+                    <td className="px-4 py-3">
                       <AddressChip address={t.from_address} linkToWallet />
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-4 py-3">
                       <AddressChip address={t.to_address} linkToWallet />
                     </td>
-                    <td className="px-4 py-2.5 text-right font-mono">
+                    <td className="px-4 py-3 text-right font-mono whitespace-nowrap">
                       {t.amount_display} {t.asset_symbol_untrusted || "ETH"}
                     </td>
                   </tr>
@@ -596,7 +597,7 @@ export default function WalletDetailPage() {
               type="button"
               disabled={txLoading}
               onClick={() => loadTxs(txCursor, true)}
-              className="px-4 py-2 rounded bg-sg-surface1 border border-sg-border text-xs text-sg-text hover:bg-sg-surface2"
+              className="px-4 py-2 rounded-xl glass-panel glass-panel-hover text-xs text-white"
             >
               {txLoading ? "Loading..." : "Load More"}
             </button>
@@ -606,12 +607,12 @@ export default function WalletDetailPage() {
 
       {/* Tab 5: Method */}
       {tab === "method" && (
-        <div className="bg-sg-surface1 border border-sg-border rounded-lg p-5 space-y-4 text-xs">
-          <div className="font-mono text-sg-text">
+        <div className="glass-panel rounded-2xl p-5 space-y-4 text-xs">
+          <div className="font-mono text-white break-all">
             Ruleset: {risk.ruleset_version} · Output Hash: {risk.output_hash}
           </div>
-          {risk.disclaimer && <p className="text-sg-muted">{risk.disclaimer}</p>}
-          <Link href="/methodology" className="inline-block text-sg-accent hover:underline">
+          {risk.disclaimer && <p className="text-sg-muted leading-relaxed">{risk.disclaimer}</p>}
+          <Link href="/methodology" className="inline-block text-[#00ff88] hover:underline">
             View full Methodology &amp; Rule Catalogue →
           </Link>
         </div>
@@ -629,7 +630,7 @@ function BarSeriesCard({
 }) {
   const max = Math.max(1, ...items.map((i) => i.value));
   return (
-    <div className="bg-sg-surface1 border border-sg-border rounded-lg p-4 space-y-3">
+    <div className="glass-panel rounded-2xl p-5 space-y-3">
       <div className="text-xs font-semibold uppercase tracking-wider text-sg-muted">{title}</div>
       {items.length === 0 ? (
         <div className="text-xs text-sg-muted">No activity in this window.</div>
@@ -642,7 +643,7 @@ function BarSeriesCard({
               title={`${item.label}: ${item.value} txs`}
             >
               <div
-                className="w-full bg-sg-accent/80 group-hover:bg-sg-accent rounded-t transition-all"
+                className="w-full bg-[#00ff88]/70 group-hover:bg-[#00ff88] rounded-t transition-all"
                 style={{ height: `${Math.max(4, Math.round((item.value / max) * 100))}%` }}
               />
               <span className="mt-1 text-[9px] font-mono text-sg-muted truncate max-w-full">
@@ -659,39 +660,41 @@ function BarSeriesCard({
 function FindingCard({ finding }: { finding: Finding }) {
   const [showLim, setShowLim] = useState(false);
   return (
-    <div className="bg-sg-surface1 border border-sg-border rounded-lg p-4 space-y-3">
+    <div className="glass-panel glass-panel-hover rounded-2xl p-5 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-xs font-bold text-sg-accent">{finding.rule_id}</span>
+          <span className="font-mono text-xs font-bold text-[#00ff88]">{finding.rule_id}</span>
           <EvidenceKindChip kind={finding.evidence_kind} />
-          <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-sg-surface2 border border-sg-border text-sg-muted">
+          <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-sg-muted">
             {finding.severity} · {finding.confidence} conf
           </span>
         </div>
-        <div className="font-mono text-xs text-sg-text">
+        <div className="font-mono text-xs text-white">
           +{Number(finding.score_contribution).toFixed(2)} pts ({finding.occurrences}x)
         </div>
       </div>
 
-      <div className="text-sm text-sg-text">{finding.headline}</div>
-      <div className="text-xs text-sg-muted">{finding.reasoning}</div>
+      <div className="text-sm text-white font-medium">{finding.headline}</div>
+      <div className="text-xs text-sg-muted leading-relaxed">{finding.reasoning}</div>
 
       <button
         type="button"
         onClick={() => setShowLim((v) => !v)}
-        className="inline-flex items-center gap-1 text-xs text-sg-muted hover:text-sg-text"
+        className="inline-flex items-center gap-1 text-xs text-sg-muted hover:text-white"
       >
         {showLim ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
         Rule Limitations
       </button>
       {showLim && (
-        <div className="text-xs text-sg-muted bg-sg-surface2 p-2.5 rounded">{finding.limitations}</div>
+        <div className="text-xs text-sg-muted bg-white/[0.03] border border-white/[0.06] p-3 rounded-xl">
+          {finding.limitations}
+        </div>
       )}
 
       {(finding.evidence || []).length > 0 && (
-        <div className="overflow-x-auto border-t border-sg-border pt-3">
+        <div className="overflow-x-auto border-t border-white/[0.08] pt-3">
           <table className="w-full text-left text-xs">
-            <thead className="text-sg-muted">
+            <thead className="text-white/55">
               <tr>
                 <th className="py-1.5 pr-3">Tx Hash</th>
                 <th className="py-1.5 pr-3">From</th>
@@ -700,20 +703,22 @@ function FindingCard({ finding }: { finding: Finding }) {
                 <th className="py-1.5">Kind</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-sg-border">
+            <tbody className="divide-y divide-white/[0.06]">
               {finding.evidence.map((ev, idx) => (
                 <tr key={idx}>
-                  <td className="py-1.5 pr-3">
+                  <td className="py-2 pr-3">
                     {ev.tx_hash ? <TxHashLink hash={ev.tx_hash} /> : "—"}
                   </td>
-                  <td className="py-1.5 pr-3">
+                  <td className="py-2 pr-3">
                     {ev.from_address ? <AddressChip address={ev.from_address} linkToWallet /> : "—"}
                   </td>
-                  <td className="py-1.5 pr-3">
+                  <td className="py-2 pr-3">
                     {ev.to_address ? <AddressChip address={ev.to_address} linkToWallet /> : "—"}
                   </td>
-                  <td className="py-1.5 pr-3 font-mono">{ev.amount_display || "—"}</td>
-                  <td className="py-1.5 font-mono text-sg-muted">{ev.evidence_kind}</td>
+                  <td className="py-2 pr-3 font-mono whitespace-nowrap">
+                    {ev.amount_display || "—"}
+                  </td>
+                  <td className="py-2 font-mono text-sg-muted">{ev.evidence_kind}</td>
                 </tr>
               ))}
             </tbody>

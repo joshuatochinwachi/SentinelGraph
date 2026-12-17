@@ -3,49 +3,84 @@
 @tailwind utilities;
 
 :root {
-  --sg-bg: #0b0f14;
-  --sg-surface-1: #121821;
-  --sg-surface-2: #18202b;
-  --sg-border: #263040;
-  --sg-text: #e6ebf2;
-  --sg-text-muted: #9aa7b8;
-  --sg-accent: #4da3ff;
-  --sg-accent-strong: #2f7fd6;
+  --sg-bg: #050505;
+  --sg-surface-1: #0c0c0c;
+  --sg-surface-2: #121514;
+  --sg-border: rgba(255, 255, 255, 0.08);
+  --sg-text: rgba(255, 255, 255, 0.92);
+  --sg-text-muted: rgba(255, 255, 255, 0.58);
+  --sg-accent: #00ff88;
+  --sg-accent-strong: #00cc6a;
 
-  --sg-band-insufficient: #7b8794;
-  --sg-band-low: #3dbb8a;
+  --sg-band-insufficient: #8b95a5;
+  --sg-band-low: #00ff88;
   --sg-band-moderate: #e3b341;
   --sg-band-elevated: #f08a3c;
   --sg-band-high: #e5534b;
 
-  --sg-observed: #4da3ff;
+  --sg-observed: #00ff88;
   --sg-inferred: #b58cff;
 
-  --sg-pass: #3dbb8a;
+  --sg-pass: #00ff88;
   --sg-warn: #e3b341;
   --sg-fail: #e5534b;
 
-  --sg-font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --sg-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --sg-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 html,
 body {
-  background-color: var(--sg-bg);
+  background-color: #050505;
   color: var(--sg-text);
   font-family: var(--sg-font-sans);
+  overflow-x: hidden;
+}
+
+.glass-panel {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0.01) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.glass-panel-hover {
+  transition: border-color 300ms ease, background 300ms ease, transform 300ms ease;
+}
+
+.glass-panel-hover:hover {
+  border-color: rgba(0, 255, 136, 0.28);
+  background: linear-gradient(135deg, rgba(0, 255, 136, 0.06) 0%, rgba(255, 255, 255, 0.015) 100%);
+}
+
+.vignette {
+  background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.65) 100%);
+  pointer-events: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--sg-bg);
+  background: #050505;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--sg-border);
-  border-radius: 9999px;
+  background: #1c1c1c;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 255, 136, 0.45);
 }

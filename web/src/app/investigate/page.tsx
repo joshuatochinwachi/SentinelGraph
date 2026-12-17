@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Send, Loader2, ShieldCheck, AlertTriangle, Wrench } from "lucide-react";
+import { AlertTriangle, Loader2, Send, ShieldCheck, Wrench } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api";
 import type { ChatResponse, ToolTraceItem, WatchlistWallet } from "@/lib/types";
 import { ErrorState, shortHex } from "@/components/ui";
+import { Reveal } from "@/components/MotionPrimitives";
 
 interface ChatTurn {
   role: "user" | "assistant";
@@ -63,11 +64,13 @@ export default function InvestigatePage() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <div className="space-y-5">
+      <Reveal className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-sg-text">Investigator AI</h1>
-          <p className="text-xs text-sg-muted">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+            Investigator AI
+          </h1>
+          <p className="mt-1 text-xs text-sg-muted">
             Grounded multi-provider assistant backed strictly by SentinelGraph tools and deterministic DB state.
           </p>
         </div>
@@ -82,24 +85,26 @@ export default function InvestigatePage() {
                 );
               }
             }}
-            className="px-3 py-1.5 rounded bg-sg-surface1 border border-sg-border text-xs font-mono text-sg-text"
+            className="px-3.5 py-2 rounded-xl glass-panel text-xs font-mono text-white w-full sm:w-auto focus:outline-none focus:border-[#00ff88]/50"
           >
-            <option value="">Insert watchlist wallet...</option>
+            <option value="" className="bg-[#0c0c0c]">
+              Insert watchlist wallet...
+            </option>
             {wallets.map((w) => (
-              <option key={w.address} value={w.address}>
+              <option key={w.address} value={w.address} className="bg-[#0c0c0c]">
                 {shortHex(w.address)} ({w.band || "INSUFFICIENT_DATA"})
               </option>
             ))}
           </select>
         )}
-      </div>
+      </Reveal>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Left: Conversation */}
-        <div className="lg:col-span-2 bg-sg-surface1 border border-sg-border rounded-lg flex flex-col h-[68vh]">
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div className="lg:col-span-2 glass-panel rounded-2xl flex flex-col min-h-[460px] h-[65vh] lg:h-[68vh]">
+          <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
             {messages.length === 0 && (
-              <div className="space-y-3 py-6">
+              <div className="space-y-3 py-4">
                 <div className="text-xs text-sg-muted">Try a suggested investigation prompt:</div>
                 <div className="flex flex-col gap-2">
                   {SUGGESTED_PROMPTS.map((p) => (
@@ -107,7 +112,7 @@ export default function InvestigatePage() {
                       key={p}
                       type="button"
                       onClick={() => sendMessage(p)}
-                      className="text-left p-3 rounded-lg bg-sg-surface2 border border-sg-border text-xs text-sg-text hover:border-sg-accent transition-colors"
+                      className="text-left p-3.5 rounded-xl glass-panel glass-panel-hover text-xs text-white/90"
                     >
                       {p}
                     </button>
@@ -119,10 +124,10 @@ export default function InvestigatePage() {
             {messages.map((m, idx) => (
               <div
                 key={idx}
-                className={`rounded-lg p-3.5 text-sm ${
+                className={`rounded-2xl p-4 text-sm ${
                   m.role === "user"
-                    ? "bg-sg-accent/15 border border-sg-accent/30 ml-8"
-                    : "bg-sg-surface2 border border-sg-border mr-4 space-y-2.5"
+                    ? "bg-[#00ff88]/10 border border-[#00ff88]/30 ml-4 sm:ml-10"
+                    : "bg-white/[0.03] border border-white/[0.08] mr-2 sm:mr-6 space-y-2.5"
                 }`}
               >
                 <div className="text-[11px] font-mono uppercase text-sg-muted mb-1">
@@ -130,20 +135,20 @@ export default function InvestigatePage() {
                     ? "Analyst"
                     : `SentinelGraph AI (${m.meta?.provider}/${m.meta?.model})`}
                 </div>
-                <div className="whitespace-pre-wrap text-xs leading-relaxed text-sg-text">
+                <div className="whitespace-pre-wrap text-xs leading-relaxed text-white/90 break-words">
                   {m.content}
                 </div>
 
                 {m.meta?.grounding && (
-                  <div className="pt-2 border-t border-sg-border flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                  <div className="pt-2.5 border-t border-white/[0.08] flex flex-wrap items-center gap-2 text-[11px] font-mono">
                     {m.meta.grounding.grounded ? (
-                      <span className="inline-flex items-center gap-1 text-sg-pass">
+                      <span className="inline-flex items-center gap-1.5 text-[#00ff88]">
                         <ShieldCheck className="w-3.5 h-3.5" />
                         Grounded · Checked {m.meta.grounding.checked_tx_count} tx hashes,{" "}
                         {m.meta.grounding.checked_address_count} addresses · Ungrounded: 0
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-sg-warn">
+                      <span className="inline-flex items-center gap-1.5 text-[#F2C94C]">
                         <AlertTriangle className="w-3.5 h-3.5" />
                         Ungrounded items:{" "}
                         {[
@@ -159,7 +164,7 @@ export default function InvestigatePage() {
 
             {loading && (
               <div className="flex items-center gap-2 text-xs text-sg-muted font-mono">
-                <Loader2 className="w-4 h-4 animate-spin text-sg-accent" />
+                <Loader2 className="w-4 h-4 animate-spin text-[#00ff88]" />
                 Running tool calls and grounding check...
               </div>
             )}
@@ -172,36 +177,36 @@ export default function InvestigatePage() {
               e.preventDefault();
               sendMessage(input);
             }}
-            className="p-3 border-t border-sg-border flex gap-2"
+            className="p-3 sm:p-4 border-t border-white/[0.08] flex gap-2"
           >
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about a wallet's risk score, findings, or system status..."
-              className="flex-1 px-3 py-2 rounded-lg bg-sg-surface2 border border-sg-border text-xs text-sg-text placeholder:text-sg-muted focus:outline-none focus:border-sg-accent"
+              className="flex-1 px-3.5 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.09] text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-[#00ff88]/50"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-sg-accent text-sg-bg text-xs font-semibold hover:bg-sg-accentStrong disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#00ff88] text-[#050505] text-xs font-semibold hover:bg-[#00e077] disabled:opacity-35 min-h-[40px]"
             >
               <Send className="w-3.5 h-3.5" />
-              Send
+              <span className="hidden sm:inline">Send</span>
             </button>
           </form>
         </div>
 
         {/* Right: Tool Trace Panel */}
-        <div className="bg-sg-surface1 border border-sg-border rounded-lg p-4 flex flex-col h-[68vh]">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sg-muted pb-3 border-b border-sg-border">
-            <Wrench className="w-3.5 h-3.5 text-sg-accent" />
+        <div className="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col max-h-[360px] lg:max-h-none lg:h-[68vh]">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-white/70 pb-3 border-b border-white/[0.08]">
+            <Wrench className="w-3.5 h-3.5 text-[#00ff88]" />
             Tool Trace ({activeTrace.length})
           </div>
 
           <div className="flex-1 overflow-y-auto pt-3 space-y-2.5">
             {activeTrace.length === 0 ? (
-              <div className="text-xs text-sg-muted">
+              <div className="text-xs text-sg-muted leading-relaxed">
                 Tool calls executed by the assistant for the latest turn will appear here with
                 arguments and latency.
               </div>
@@ -209,10 +214,10 @@ export default function InvestigatePage() {
               activeTrace.map((t, i) => (
                 <div
                   key={i}
-                  className="p-2.5 rounded bg-sg-surface2 border border-sg-border text-xs space-y-1"
+                  className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs space-y-1"
                 >
                   <div className="flex items-center justify-between font-mono">
-                    <span className="text-sg-accent font-semibold">{t.name}</span>
+                    <span className="text-[#00ff88] font-semibold">{t.name}</span>
                     <span className="text-sg-muted">{t.latency_ms} ms</span>
                   </div>
                   <div className="font-mono text-[11px] text-sg-muted break-all">
@@ -220,7 +225,7 @@ export default function InvestigatePage() {
                   </div>
                   <div
                     className={`font-mono text-[11px] ${
-                      t.is_error ? "text-sg-fail" : "text-sg-pass"
+                      t.is_error ? "text-[#FF6B63]" : "text-[#00ff88]"
                     }`}
                   >
                     status: {t.is_error ? "ERROR" : "OK"}
