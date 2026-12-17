@@ -9,8 +9,8 @@ from typing import Any
 
 import httpx
 
-API_BASE = "https://sentinelgraph-production.up.railway.app"
-MCP_URL = "https://sentinelgraph-mcp-production.up.railway.app/mcp"
+API_BASE = "https://sentinelgraph-api.joshuatochinwachi.online"
+MCP_URL = "https://sentinelgraph-mcp.joshuatochinwachi.online/mcp"
 
 VITALIK = "0xd8da6bf26964af9d7eed9e03e53415d37aa96045"
 DEAD = "0x000000000000000000000000000000000000dead"

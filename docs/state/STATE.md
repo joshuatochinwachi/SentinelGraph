@@ -29,7 +29,7 @@
 | G-P2 (M2) | Data foundation, DQ all MUST pass | DONE (2026-12-16) |
 | G-P3 (M3) | Intelligence, determinism test green | DONE (2026-12-16) |
 | G-P4 (M4) | API, MCP, AI, golden harness | DONE (2026-12-16) |
-| G-P6 (M5) | Deploy, docs, rehearsal | DONE (2026-12-16) — live on Railway + Vercel |
+| G-P6 (M5) | Deploy, docs, rehearsal | DONE (2026-12-17) — live on custom domains (`sentinelgraph.joshuatochinwachi.online`, `sentinelgraph-api.joshuatochinwachi.online`, `sentinelgraph-mcp.joshuatochinwachi.online`) |
 
 ## 3. Task board
 

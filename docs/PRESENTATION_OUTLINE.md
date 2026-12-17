@@ -7,8 +7,8 @@
 5. **REST API & MCP Server:** 16+ versioned REST endpoints + 11 MCP tools, 8 resources, 4 prompts over `streamable-http`.
 6. **Grounded AI Investigator:** Multi-provider cascade (Groq -> Gemini -> OpenRouter), live tool trace panel, deterministic `grounded/derived/ungrounded` post-processor.
 7. **Live Demo Flow:**
-   - Open `https://sentinel-graph-ruddy.vercel.app` -> Watchlist & Coverage + `/status` (DQ checks, OFAC snapshot).
+   - Open `https://sentinelgraph.joshuatochinwachi.online` -> Watchlist & Coverage + `/status` (DQ checks, OFAC snapshot).
    - Inspect Vitalik (`0xd8da6bf26964af9d7eed9e03e53415d37aa96045`) -> Overview, Findings + Etherscan tx links, Relationships, Transactions.
    - Open `/investigate` -> Ask a question -> show live Tool Trace + Grounded badge.
-   - Show `/methodology` and `https://sentinelgraph-mcp-production.up.railway.app/mcp`.
+   - Show `/methodology` and `https://sentinelgraph-mcp.joshuatochinwachi.online/mcp`.
 8. **Limitations & Next Steps:** Windowed backfill vs full-archive, ERC-20 price oracle, automated scheduled refresh.

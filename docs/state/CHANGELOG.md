@@ -22,6 +22,18 @@ Entry format:
 
 ---
 
+## 2026-12-17 13:32 (UTC) | Antigravity | P5–P6: YieldSage UI Revamp, Continuous-Loop Walkthrough, Custom Domains & Observability
+### Done
+- Added structured, non-spammy `structlog` logging (`logging_config.py`, `api/main.py`, `mcp_server/server.py`) with `X-Request-ID` tracing and `/health` probe suppression.
+- Wired FastAPI `BackgroundTasks` for `POST /api/v1/wallets/{address}/ingestion` and expanded `/api/v1/chat` to 7 tools.
+- Fixed `streamable_http_app(host=host)` in `mcp_server/server.py` to resolve `421 Invalid Host header` on Railway.
+- Revamped `web/` in YieldSage's `#050505` + `#00ff88` glassmorphic aesthetic (`MouseGradientBackground`, `LenisProvider`, `Reveal`, responsive mobile cards/drawer, `InvestigatorWalkthrough` continuous loop, `OnboardingGuide`), and aligned frontend types with live API schemas.
+- Updated all production URLs to custom domains: `https://sentinelgraph.joshuatochinwachi.online`, `https://sentinelgraph-api.joshuatochinwachi.online`, and `https://sentinelgraph-mcp.joshuatochinwachi.online/mcp`.
+### Changed files (high level)
+- `src/sentinelgraph/logging_config.py`, `src/sentinelgraph/api/main.py`, `src/sentinelgraph/ai_client/loop.py`, `src/sentinelgraph/mcp_server/server.py`, `scripts/smoke_prod.py`, `web/**`, `README.md`, `docs/**`
+### Handover
+- Next action: Run `smoke_prod.py` against custom domains and rehearse live walkthrough at `https://sentinelgraph.joshuatochinwachi.online`.
+
 ## 2026-12-16 11:22 (UTC) | Antigravity | P5–P6: Railway + Vercel Live Deployment, Web UI & Final Docs
 ### Done
 - Deployed `sentinelgraph-api` (`https://sentinelgraph-production.up.railway.app`) and `sentinelgraph-mcp` (`https://sentinelgraph-mcp-production.up.railway.app/mcp`) on Railway with managed PostgreSQL 16.

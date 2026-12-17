@@ -98,13 +98,13 @@ const DEMO_SCRIPT: DemoStep[] = [
     role: "assistant",
     text:
       "SentinelGraph serves 11 tools, 8 resources, and 4 prompts over Streamable HTTP (MCP 2026-07-28):\n" +
-      "https://sentinelgraph-mcp-production.up.railway.app/mcp",
+      "https://sentinelgraph-mcp.joshuatochinwachi.online/mcp",
     grounding: "Grounded · MCP 2.3.0 live",
     delayMs: 1100,
   },
 ];
 
-const MCP_URL = "https://sentinelgraph-mcp-production.up.railway.app/mcp";
+const MCP_URL = "https://sentinelgraph-mcp.joshuatochinwachi.online/mcp";
 
 export function InvestigatorWalkthrough() {
   const chatScrollRef = useRef<HTMLDivElement>(null);

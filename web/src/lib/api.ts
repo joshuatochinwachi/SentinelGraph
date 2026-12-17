@@ -17,7 +17,7 @@ import type {
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "") ||
-  "https://sentinelgraph-production.up.railway.app";
+  "https://sentinelgraph-api.joshuatochinwachi.online";
 
 const API_KEY = process.env.NEXT_PUBLIC_API_KEY || "";
 
