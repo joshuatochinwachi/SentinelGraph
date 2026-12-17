@@ -100,6 +100,8 @@ export default function InvestigatePage() {
         )}
       </Reveal>
 
+      <InvestigatorWalkthrough />
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Left: Conversation */}
         <div className="lg:col-span-2 glass-panel rounded-2xl flex flex-col min-h-[460px] h-[65vh] lg:h-[68vh]">
@@ -237,8 +239,6 @@ export default function InvestigatePage() {
           </div>
         </div>
       </div>
-
-      <InvestigatorWalkthrough />
     </div>
   );
 }

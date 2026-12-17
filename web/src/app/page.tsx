@@ -16,6 +16,7 @@ import {
   MetricCard,
 } from "@/components/ui";
 import { Reveal } from "@/components/MotionPrimitives";
+import { OnboardingGuide } from "@/components/OnboardingGuide";
 
 const BANDS = ["ALL", "HIGH", "ELEVATED", "MODERATE", "LOW", "INSUFFICIENT_DATA"] as const;
 
@@ -142,6 +143,28 @@ export default function DashboardPage() {
           </button>
         </form>
       </Reveal>
+
+      <OnboardingGuide
+        storageKey="sg_guide_home_v1"
+        heading="Quick Start — How to Use SentinelGraph"
+        steps={[
+          {
+            title: "Search or Pick a Wallet",
+            detail:
+              "Paste any 0x Ethereum address above or select a monitored wallet below. Unseen addresses can be ingested on demand.",
+          },
+          {
+            title: "Inspect Evidence & Graph",
+            detail:
+              "Open any wallet to view behavioral metrics, deterministic rule findings (R-01..R-08), Etherscan tx_hash links, and counterparties.",
+          },
+          {
+            title: "Ask AI or Connect MCP",
+            detail:
+              "Use Investigate AI for grounded Q&A with live tool traces, or connect Claude/Cursor to our remote MCP server.",
+          },
+        ]}
+      />
 
       {/* KPI Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">

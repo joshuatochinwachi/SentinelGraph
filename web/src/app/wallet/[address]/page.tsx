@@ -27,6 +27,7 @@ import {
   TxHashLink,
 } from "@/components/ui";
 import { Reveal } from "@/components/MotionPrimitives";
+import { OnboardingGuide } from "@/components/OnboardingGuide";
 
 type TabKey = "overview" | "findings" | "relationships" | "transactions" | "method";
 
@@ -299,6 +300,28 @@ export default function WalletDetailPage() {
       </Reveal>
 
       {/* Scrollable Tabs */}
+      <OnboardingGuide
+        storageKey="sg_guide_wallet_v1"
+        heading="Reading This Wallet Report"
+        steps={[
+          {
+            title: "OBSERVED vs INFERRED",
+            detail:
+              "Direct transactions and OFAC SDN matches are tagged OBSERVED; multi-hop paths and connected groups are tagged INFERRED.",
+          },
+          {
+            title: "Neutral Review Priority",
+            detail:
+              "Scores (0–100) indicate analyst review priority, not legal guilt. INSUFFICIENT_DATA means too few movements in the window.",
+          },
+          {
+            title: "Switch Time Windows",
+            detail:
+              "Toggle 30d / 90d / 180d above to compare short-term bursts against longer historical activity.",
+          },
+        ]}
+      />
+
       <div className="flex gap-1 border-b border-white/[0.08] overflow-x-auto scrollbar-hide">
         {(
           [
