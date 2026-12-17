@@ -208,17 +208,50 @@ export function MetricCard({
   );
 }
 
+export function SentinelLogo({ className = "w-7 h-7" }: { className?: string }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  if (!imgFailed) {
+    return (
+      /* eslint-disable-next-line @next/next/no-img-element */
+      <img
+        src="/sg-logo.png"
+        alt="SentinelGraph"
+        onError={() => setImgFailed(true)}
+        className={`${className} rounded-lg object-cover border border-[#00ff88]/30 shadow-[0_0_12px_rgba(0,255,136,0.25)] shrink-0`}
+      />
+    );
+  }
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 64 64"
+      fill="none"
+      className={`${className} rounded-lg border border-[#00ff88]/30 shrink-0`}
+    >
+      <rect width="64" height="64" rx="14" fill="#050505" />
+      <path
+        d="M44 12 L18 18 L46 46 L20 52"
+        stroke="#22c55e"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="44" cy="12" r="5" fill="#22c55e" />
+      <circle cx="18" cy="18" r="5" fill="#22c55e" />
+      <circle cx="46" cy="46" r="5" fill="#22c55e" />
+      <circle cx="20" cy="52" r="5" fill="#22c55e" />
+      <circle cx="32" cy="32" r="10" fill="#050505" stroke="#86efac" strokeWidth="4" />
+      <circle cx="32" cy="32" r="4" fill="#86efac" />
+    </svg>
+  );
+}
+
 export function DisclaimerBar() {
   return (
     <footer className="border-t border-white/[0.08] bg-[#050505]/80 backdrop-blur-xl px-4 sm:px-6 py-4 text-xs text-sg-muted">
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/sg-logo.png"
-            alt="SentinelGraph"
-            className="w-5 h-5 rounded object-cover border border-[#00ff88]/25 shrink-0"
-          />
+          <SentinelLogo className="w-5 h-5" />
           <span>
             SentinelGraph reports deterministic behavioural indicators and cited on-chain evidence
             for analyst review. Not legal determinations or accusations.
@@ -280,12 +313,7 @@ export function NavHeader() {
             onClick={() => setMobileOpen(false)}
             className="flex items-center gap-2.5 font-semibold text-white tracking-tight"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/sg-logo.png"
-              alt="SentinelGraph"
-              className="w-7 h-7 rounded-lg object-cover border border-[#00ff88]/30 shadow-[0_0_12px_rgba(0,255,136,0.25)]"
-            />
+            <SentinelLogo className="w-7 h-7" />
             <span className="text-base">SentinelGraph</span>
           </Link>
           <span className="hidden sm:inline-flex items-center text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#00ff88]/10 border border-[#00ff88]/25 text-[#00ff88]">

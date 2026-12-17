@@ -12,11 +12,6 @@ export const metadata: Metadata = {
   title: "SentinelGraph | Ethereum Wallet Intelligence",
   description:
     "Deterministic blockchain wallet intelligence, behavioural risk scoring, and grounded AI investigation.",
-  icons: {
-    icon: [{ url: "/sg-logo.png", type: "image/jpeg" }],
-    shortcut: ["/sg-logo.png"],
-    apple: [{ url: "/sg-logo.png" }],
-  },
 };
 
 export const viewport: Viewport = {
