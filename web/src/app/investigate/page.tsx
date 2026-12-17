@@ -87,7 +87,7 @@ export default function InvestigatePage() {
             <option value="">Insert watchlist wallet...</option>
             {wallets.map((w) => (
               <option key={w.address} value={w.address}>
-                {shortHex(w.address)} ({w.risk_band || "INSUFFICIENT_DATA"})
+                {shortHex(w.address)} ({w.band || "INSUFFICIENT_DATA"})
               </option>
             ))}
           </select>
@@ -212,13 +212,19 @@ export default function InvestigatePage() {
                   className="p-2.5 rounded bg-sg-surface2 border border-sg-border text-xs space-y-1"
                 >
                   <div className="flex items-center justify-between font-mono">
-                    <span className="text-sg-accent font-semibold">{t.tool}</span>
+                    <span className="text-sg-accent font-semibold">{t.name}</span>
                     <span className="text-sg-muted">{t.latency_ms} ms</span>
                   </div>
                   <div className="font-mono text-[11px] text-sg-muted break-all">
                     args: {JSON.stringify(t.args)}
                   </div>
-                  <div className="font-mono text-[11px] text-sg-pass">status: {t.status}</div>
+                  <div
+                    className={`font-mono text-[11px] ${
+                      t.is_error ? "text-sg-fail" : "text-sg-pass"
+                    }`}
+                  >
+                    status: {t.is_error ? "ERROR" : "OK"}
+                  </div>
                 </div>
               ))
             )}

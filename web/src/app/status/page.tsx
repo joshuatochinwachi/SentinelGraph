@@ -7,6 +7,7 @@ import { DataAsOf, ErrorState, MetricCard } from "@/components/ui";
 
 export default function StatusPage() {
   const [status, setStatus] = useState<SystemStatus | null>(null);
+  const [dataAsOf, setDataAsOf] = useState<string | null>(null);
   const [dqChecks, setDqChecks] = useState<DqCheck[]>([]);
   const [rulesetVer, setRulesetVer] = useState<string>("—");
   const [rulesetHash, setRulesetHash] = useState<string>("—");
@@ -23,6 +24,7 @@ export default function StatusPage() {
           api.getRuleset(),
         ]);
         setStatus(sRes.data);
+        setDataAsOf(sRes.meta.data_as_of || sRes.data.latest_coverage_at);
         setDqChecks(dqRes.data.checks);
         setRulesetVer(rsRes.data.ruleset_version);
         setRulesetHash(rsRes.data.sha256);
@@ -43,26 +45,29 @@ export default function StatusPage() {
         : u === "WARN"
         ? "text-sg-warn bg-sg-warn/10 border-sg-warn/40"
         : "text-sg-fail bg-sg-fail/10 border-sg-fail/40";
-    return (
-      <span className={`px-2 py-0.5 rounded border text-[11px] font-mono ${cls}`}>{u}</span>
-    );
+    return <span className={`px-2 py-0.5 rounded border text-[11px] font-mono ${cls}`}>{u}</span>;
   };
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold text-sg-text">Pipeline &amp; Data Quality Status</h1>
-        <DataAsOf value={status?.data_as_of} />
+        <DataAsOf value={dataAsOf} />
       </div>
 
       {error && <ErrorState message={error} />}
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <MetricCard label="Covered Wallets" value={status?.watched_or_covered_wallets ?? "—"} />
         <MetricCard
-          label="Covered Wallets"
-          value={status?.watched_or_covered_wallets ?? "—"}
+          label="Core Transactions"
+          value={(status?.core_transactions ?? 0).toLocaleString()}
         />
-        <MetricCard label="Ruleset Version" value={rulesetVer} sub={`sha256: ${rulesetHash.slice(0, 14)}…`} />
+        <MetricCard
+          label="Ruleset Version"
+          value={rulesetVer}
+          sub={`sha256: ${rulesetHash.slice(0, 14)}…`}
+        />
         <MetricCard
           label="DQ Checks Tracked"
           value={dqChecks.length}
@@ -79,7 +84,7 @@ export default function StatusPage() {
             <thead className="border-b border-sg-border bg-sg-surface2/60 text-sg-muted">
               <tr>
                 <th className="px-4 py-2.5">Source</th>
-                <th className="px-4 py-2.5">Snapshot Date</th>
+                <th className="px-4 py-2.5">Published At</th>
                 <th className="px-4 py-2.5 text-right">Records</th>
                 <th className="px-4 py-2.5">SHA-256</th>
               </tr>
@@ -87,8 +92,10 @@ export default function StatusPage() {
             <tbody className="divide-y divide-sg-border">
               {(status?.label_snapshots || []).map((ls, i) => (
                 <tr key={i}>
-                  <td className="px-4 py-2.5 font-medium text-sg-text">{ls.name}</td>
-                  <td className="px-4 py-2.5 font-mono text-sg-muted">{ls.snapshot_date || "—"}</td>
+                  <td className="px-4 py-2.5 font-medium text-sg-text">{ls.source}</td>
+                  <td className="px-4 py-2.5 font-mono text-sg-muted">
+                    {ls.published_at ? new Date(ls.published_at).toISOString().slice(0, 10) : "—"}
+                  </td>
                   <td className="px-4 py-2.5 text-right font-mono">{ls.record_count ?? "—"}</td>
                   <td className="px-4 py-2.5 font-mono text-sg-muted">
                     {ls.sha256 ? `${ls.sha256.slice(0, 16)}…` : "—"}
@@ -143,38 +150,6 @@ export default function StatusPage() {
                   </td>
                 </tr>
               )}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-sg-text uppercase tracking-wider">
-          Recent Pipeline Runs
-        </h2>
-        <div className="overflow-x-auto bg-sg-surface1 border border-sg-border rounded-lg">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-sg-border bg-sg-surface2/60 text-sg-muted">
-              <tr>
-                <th className="px-4 py-2.5">Run Type</th>
-                <th className="px-4 py-2.5">Status</th>
-                <th className="px-4 py-2.5">Started</th>
-                <th className="px-4 py-2.5">Finished</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-sg-border">
-              {(status?.last_pipeline_runs || []).map((r) => (
-                <tr key={r.run_id}>
-                  <td className="px-4 py-2.5 font-mono text-sg-text">{r.run_type}</td>
-                  <td className="px-4 py-2.5 font-mono">{dqBadge(r.status === "SUCCEEDED" ? "PASS" : r.status)}</td>
-                  <td className="px-4 py-2.5 font-mono text-sg-muted">
-                    {new Date(r.started_at).toLocaleString()}
-                  </td>
-                  <td className="px-4 py-2.5 font-mono text-sg-muted">
-                    {r.finished_at ? new Date(r.finished_at).toLocaleString() : "—"}
-                  </td>
-                </tr>
-              ))}
             </tbody>
           </table>
         </div>

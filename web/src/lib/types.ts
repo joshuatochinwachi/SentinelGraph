@@ -1,10 +1,10 @@
 export interface ApiMeta {
+  request_id?: string;
   data_as_of: string | null;
   chain_id?: number;
-  window?: string | null;
-  coverage?: string | null;
+  window?: { start: string; end: string; days: number } | string | null;
+  coverage?: { status: string; truncated: boolean } | string | null;
   ruleset_version?: string | null;
-  ruleset_hash?: string | null;
   disclaimer_id?: string | null;
   total_count?: number;
   truncated?: boolean;
@@ -27,44 +27,40 @@ export interface ApiErrorBody {
 }
 
 export interface LabelSnapshot {
-  name: string;
-  snapshot_date?: string | null;
+  source: string;
+  published_at?: string | null;
+  loaded_at?: string | null;
   record_count?: number | null;
   sha256?: string | null;
 }
 
 export interface WatchlistWallet {
   address: string;
-  chain_id: number;
-  address_kind: string | null;
-  entity_class: string | null;
-  risk_band: string | null;
-  risk_score: number | null;
-  window_days: number | null;
-  scored_at: string | null;
-  coverage_status: string | null;
-  last_ingested_at: string | null;
-  last_activity_at?: string | null;
-  tx_count_window?: number | null;
-  labels?: string[];
+  address_kind: string;
+  entity_class: string;
+  score: number | null;
+  band: string;
+  coverage_status: string;
+  movement_count: number;
+  computed_at: string | null;
 }
 
 export interface EvidenceRow {
   evidence_id?: number;
-  evidence_type: string;
+  evidence_type?: string;
   evidence_kind: "OBSERVED" | "INFERRED" | string;
   tx_hash: string | null;
   from_address: string | null;
   to_address: string | null;
   amount_display: string | null;
   block_time: string | null;
+  explorer_url?: string | null;
   role?: string | null;
 }
 
 export interface Finding {
   finding_id: string;
   rule_id: string;
-  rule_name: string;
   severity: string;
   confidence: string;
   evidence_kind: "OBSERVED" | "INFERRED" | string;
@@ -77,48 +73,51 @@ export interface Finding {
 }
 
 export interface RiskData {
+  scoring_run_id: string;
   address: string;
-  chain_id: number;
-  window_days: number;
-  risk_band: string;
-  risk_score: number | null;
-  entity_class: string;
-  warnings: string[];
+  coverage_status: string;
+  movement_count: number;
+  score: number | null;
+  band: string;
   ruleset_version: string;
-  ruleset_hash: string;
-  scored_at: string;
-  findings: Finding[];
-  explanation?: {
-    summary?: string;
-    formula?: string;
-    limitations?: string[];
-  };
-  limitations?: string[];
+  as_of_block: number | null;
+  computed_at: string;
+  output_hash: string;
   disclaimer?: string;
+  findings: Finding[];
 }
 
 export interface WalletProfile {
-  address: string;
   chain_id: number;
-  window_days: number;
+  address: string;
+  address_kind: string;
+  entity_class: string;
+  self_labels: { label_type: string; label_value: string; source: string }[];
+  warnings: string[];
   metrics: {
-    "M-01_tx_count_total"?: number;
-    "M-02_movements_in"?: number;
-    "M-02_movements_out"?: number;
-    "M-05_total_in_eth"?: string | number;
-    "M-06_total_out_eth"?: string | number;
-    "M-14_unique_counterparties"?: number;
-    "M-15_burstiness_cv"?: number | null;
-    "M-16_daily_series": { date: string; tx_count: number; volume_eth?: string }[];
-    "M-16_hour_of_day_utc": { hour: number; tx_count: number }[];
-    "M-16_day_of_week": { day: string; tx_count: number }[];
-    "M-17_protocol_interactions"?: { address: string; label: string; tx_count: number }[];
+    "M-01_tx_count_total": number;
+    "M-02_tx_count_initiated"?: number;
+    "M-03_tx_count_failed"?: number;
+    "M-04_movement_count_in": number;
+    "M-04_movement_count_out": number;
+    "M-05_volume_native_in_eth": string;
+    "M-05_volume_native_out_eth": string;
+    "M-14_unique_counterparties": number;
+    "M-13_burstiness": number | null;
+    "M-16_daily_series": { date: string; tx_count: number }[];
+    "M-16_hour_of_day_utc": number[];
+    "M-16_day_of_week": number[];
+    "M-17_protocol_interactions": {
+      protocol: string;
+      count: number;
+      first_seen: string;
+      last_seen: string;
+    }[];
     "M-18_coverage": {
       status: string;
-      from_block?: number | null;
-      to_block?: number | null;
-      last_ingested_at?: string | null;
       truncated?: boolean;
+      covered_block_range?: number[] | null;
+      data_as_of?: string | null;
     };
     [key: string]: unknown;
   };
@@ -189,17 +188,10 @@ export interface CommonCounterpartiesData {
 }
 
 export interface SystemStatus {
-  data_as_of: string | null;
   watched_or_covered_wallets: number;
-  last_pipeline_runs: {
-    run_id: string;
-    run_type: string;
-    status: string;
-    started_at: string;
-    finished_at: string | null;
-  }[];
+  core_transactions: number;
+  latest_coverage_at: string | null;
   label_snapshots: LabelSnapshot[];
-  ruleset_version?: string;
 }
 
 export interface DqCheck {
@@ -233,11 +225,10 @@ export interface JobStatus {
 }
 
 export interface ToolTraceItem {
-  tool: string;
+  name: string;
   args: Record<string, unknown>;
   latency_ms: number;
-  status: string;
-  result_digest?: string;
+  is_error: boolean;
 }
 
 export interface GroundingSummary {

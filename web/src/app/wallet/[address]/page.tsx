@@ -46,7 +46,6 @@ export default function WalletDetailPage() {
   const [job, setJob] = useState<JobStatus | null>(null);
   const [ingesting, setIngesting] = useState(false);
 
-  // Relationships & counterparties
   const [depth, setDepth] = useState(2);
   const [rels, setRels] = useState<RelationshipsData | null>(null);
   const [counterparties, setCounterparties] = useState<CounterpartyItem[]>([]);
@@ -54,7 +53,6 @@ export default function WalletDetailPage() {
   const [commonRes, setCommonRes] = useState<CommonCounterpartiesData | null>(null);
   const [compareErr, setCompareErr] = useState<string | null>(null);
 
-  // Transactions
   const [txs, setTxs] = useState<TransactionItem[]>([]);
   const [txCursor, setTxCursor] = useState<string | null>(null);
   const [txDir, setTxDir] = useState<string>("");
@@ -93,7 +91,7 @@ export default function WalletDetailPage() {
       ])
         .then(([rRes, cRes]) => {
           setRels(rRes.data);
-          setCounterparties(cRes.data.counterparties);
+          setCounterparties(cRes.data.counterparties || []);
         })
         .catch(() => {});
     }
@@ -217,8 +215,15 @@ export default function WalletDetailPage() {
     return <ErrorState message={error || "Wallet data unavailable"} />;
   }
 
-  const m = profile.metrics;
+  const m = profile.metrics || ({} as WalletProfile["metrics"]);
   const cov = m["M-18_coverage"];
+  const warnings = profile.warnings || [];
+  const findings = risk.findings || [];
+  const hourHist = Array.isArray(m["M-16_hour_of_day_utc"]) ? m["M-16_hour_of_day_utc"] : [];
+  const dailySeries = Array.isArray(m["M-16_daily_series"]) ? m["M-16_daily_series"] : [];
+  const protocols = Array.isArray(m["M-17_protocol_interactions"])
+    ? m["M-17_protocol_interactions"]
+    : [];
 
   return (
     <div className="space-y-6">
@@ -240,12 +245,12 @@ export default function WalletDetailPage() {
           <div className="space-y-2">
             <AddressChip address={address} full />
             <div className="flex flex-wrap items-center gap-2">
-              <BandChip band={risk.risk_band} />
-              <CoverageBadge status={cov?.status} />
+              <BandChip band={risk.band} />
+              <CoverageBadge status={cov?.status || risk.coverage_status} />
               <span className="text-xs font-mono px-2 py-0.5 rounded bg-sg-surface2 border border-sg-border text-sg-muted">
-                {risk.entity_class}
+                {profile.address_kind || "UNKNOWN"} · {profile.entity_class || "NONE"}
               </span>
-              {risk.warnings.map((w) => (
+              {warnings.map((w) => (
                 <span
                   key={w}
                   className="text-[11px] font-mono px-2 py-0.5 rounded bg-sg-warn/10 border border-sg-warn/40 text-sg-warn"
@@ -260,7 +265,9 @@ export default function WalletDetailPage() {
             <div className="text-right">
               <div className="text-[11px] uppercase tracking-wider text-sg-muted">Risk Score</div>
               <div className="text-3xl font-mono font-bold text-sg-text">
-                {risk.risk_score !== null ? Number(risk.risk_score).toFixed(2) : "—"}
+                {risk.score !== null && risk.score !== undefined
+                  ? Number(risk.score).toFixed(2)
+                  : "—"}
                 <span className="text-xs text-sg-muted font-normal"> / 100</span>
               </div>
             </div>
@@ -285,7 +292,7 @@ export default function WalletDetailPage() {
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-sg-border text-xs text-sg-muted">
-          <DataAsOf value={dataAsOf || risk.scored_at} windowDays={windowDays} />
+          <DataAsOf value={dataAsOf || risk.computed_at} windowDays={windowDays} />
           <span className="font-mono">Ruleset {risk.ruleset_version}</span>
         </div>
       </div>
@@ -295,7 +302,7 @@ export default function WalletDetailPage() {
         {(
           [
             ["overview", "Overview"],
-            ["findings", `Findings (${risk.findings.length})`],
+            ["findings", `Findings (${findings.length})`],
             ["relationships", "Relationships"],
             ["transactions", "Transactions"],
             ["method", "Method"],
@@ -323,12 +330,12 @@ export default function WalletDetailPage() {
             <MetricCard
               label="Total Transactions"
               value={m["M-01_tx_count_total"] ?? 0}
-              sub={`In: ${m["M-02_movements_in"] ?? 0} · Out: ${m["M-02_movements_out"] ?? 0}`}
+              sub={`Movements In: ${m["M-04_movement_count_in"] ?? 0} · Out: ${m["M-04_movement_count_out"] ?? 0}`}
             />
             <MetricCard
               label="ETH Inflow / Outflow"
-              value={`${Number(m["M-05_total_in_eth"] ?? 0).toFixed(3)} / ${Number(
-                m["M-06_total_out_eth"] ?? 0
+              value={`${Number(m["M-05_volume_native_in_eth"] ?? 0).toFixed(3)} / ${Number(
+                m["M-05_volume_native_out_eth"] ?? 0
               ).toFixed(3)}`}
               sub="Native ETH"
             />
@@ -339,8 +346,8 @@ export default function WalletDetailPage() {
             <MetricCard
               label="Burstiness (CV)"
               value={
-                m["M-15_burstiness_cv"] !== null && m["M-15_burstiness_cv"] !== undefined
-                  ? Number(m["M-15_burstiness_cv"]).toFixed(2)
+                m["M-13_burstiness"] !== null && m["M-13_burstiness"] !== undefined
+                  ? Number(m["M-13_burstiness"]).toFixed(2)
                   : "—"
               }
               sub="Inter-tx timing coefficient"
@@ -350,16 +357,16 @@ export default function WalletDetailPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <BarSeriesCard
               title="Daily Activity (Window)"
-              items={(m["M-16_daily_series"] || []).slice(-21).map((d) => ({
+              items={dailySeries.slice(-21).map((d) => ({
                 label: d.date.slice(5),
                 value: d.tx_count,
               }))}
             />
             <BarSeriesCard
               title="Hour-of-Day Distribution (UTC)"
-              items={(m["M-16_hour_of_day_utc"] || []).map((h) => ({
-                label: String(h.hour).padStart(2, "0"),
-                value: h.tx_count,
+              items={hourHist.map((cnt, hr) => ({
+                label: String(hr).padStart(2, "0"),
+                value: cnt,
               }))}
             />
           </div>
@@ -368,17 +375,19 @@ export default function WalletDetailPage() {
             <h3 className="text-xs font-semibold uppercase tracking-wider text-sg-muted">
               Known Protocol Interactions
             </h3>
-            {(m["M-17_protocol_interactions"] || []).length === 0 ? (
-              <div className="text-xs text-sg-muted">No curated protocol contract interactions in this window.</div>
+            {protocols.length === 0 ? (
+              <div className="text-xs text-sg-muted">
+                No curated protocol contract interactions in this window.
+              </div>
             ) : (
               <div className="flex flex-wrap gap-2">
-                {(m["M-17_protocol_interactions"] || []).map((p) => (
+                {protocols.map((p) => (
                   <div
-                    key={p.address}
+                    key={p.protocol}
                     className="flex items-center gap-2 px-3 py-1.5 rounded bg-sg-surface2 border border-sg-border text-xs"
                   >
-                    <span className="font-medium text-sg-text">{p.label}</span>
-                    <span className="font-mono text-sg-muted">({p.tx_count} txs)</span>
+                    <span className="font-medium text-sg-text">{p.protocol}</span>
+                    <span className="font-mono text-sg-muted">({p.count} txs)</span>
                   </div>
                 ))}
               </div>
@@ -390,21 +399,15 @@ export default function WalletDetailPage() {
       {/* Tab 2: Findings */}
       {tab === "findings" && (
         <div className="space-y-4">
-          {risk.findings.length === 0 ? (
+          {findings.length === 0 ? (
             <EmptyState
               title="No rules fired in this window"
-              description={`Coverage is ${cov?.status || "UNKNOWN"} across ${
+              description={`Coverage is ${cov?.status || risk.coverage_status} across ${
                 m["M-01_tx_count_total"] ?? 0
               } transactions in the ${windowDays}-day window.`}
             />
           ) : (
-            risk.findings.map((f) => <FindingCard key={f.finding_id} finding={f} />)
-          )}
-
-          {risk.explanation?.formula && (
-            <div className="bg-sg-surface1 border border-sg-border rounded-lg p-4 text-xs font-mono text-sg-muted">
-              Score formula: {risk.explanation.formula}
-            </div>
+            findings.map((f) => <FindingCard key={f.finding_id} finding={f} />)
           )}
         </div>
       )}
@@ -605,16 +608,9 @@ export default function WalletDetailPage() {
       {tab === "method" && (
         <div className="bg-sg-surface1 border border-sg-border rounded-lg p-5 space-y-4 text-xs">
           <div className="font-mono text-sg-text">
-            Ruleset: {risk.ruleset_version} · SHA-256: {risk.ruleset_hash}
+            Ruleset: {risk.ruleset_version} · Output Hash: {risk.output_hash}
           </div>
-          <div className="space-y-1">
-            <div className="font-semibold text-sg-muted uppercase">Limitations</div>
-            <ul className="list-disc pl-5 space-y-1 text-sg-muted">
-              {(risk.limitations || risk.explanation?.limitations || []).map((l, i) => (
-                <li key={i}>{l}</li>
-              ))}
-            </ul>
-          </div>
+          {risk.disclaimer && <p className="text-sg-muted">{risk.disclaimer}</p>}
           <Link href="/methodology" className="inline-block text-sg-accent hover:underline">
             View full Methodology &amp; Rule Catalogue →
           </Link>
@@ -667,7 +663,6 @@ function FindingCard({ finding }: { finding: Finding }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-xs font-bold text-sg-accent">{finding.rule_id}</span>
-          <span className="text-sm font-semibold text-sg-text">{finding.rule_name}</span>
           <EvidenceKindChip kind={finding.evidence_kind} />
           <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-sg-surface2 border border-sg-border text-sg-muted">
             {finding.severity} · {finding.confidence} conf
@@ -689,9 +684,11 @@ function FindingCard({ finding }: { finding: Finding }) {
         {showLim ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
         Rule Limitations
       </button>
-      {showLim && <div className="text-xs text-sg-muted bg-sg-surface2 p-2.5 rounded">{finding.limitations}</div>}
+      {showLim && (
+        <div className="text-xs text-sg-muted bg-sg-surface2 p-2.5 rounded">{finding.limitations}</div>
+      )}
 
-      {finding.evidence.length > 0 && (
+      {(finding.evidence || []).length > 0 && (
         <div className="overflow-x-auto border-t border-sg-border pt-3">
           <table className="w-full text-left text-xs">
             <thead className="text-sg-muted">
@@ -700,7 +697,7 @@ function FindingCard({ finding }: { finding: Finding }) {
                 <th className="py-1.5 pr-3">From</th>
                 <th className="py-1.5 pr-3">To</th>
                 <th className="py-1.5 pr-3">Amount</th>
-                <th className="py-1.5">Role</th>
+                <th className="py-1.5">Kind</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-sg-border">
@@ -716,7 +713,7 @@ function FindingCard({ finding }: { finding: Finding }) {
                     {ev.to_address ? <AddressChip address={ev.to_address} linkToWallet /> : "—"}
                   </td>
                   <td className="py-1.5 pr-3 font-mono">{ev.amount_display || "—"}</td>
-                  <td className="py-1.5 font-mono text-sg-muted">{ev.role || ev.evidence_type}</td>
+                  <td className="py-1.5 font-mono text-sg-muted">{ev.evidence_kind}</td>
                 </tr>
               ))}
             </tbody>

@@ -22,6 +22,7 @@ export default function DashboardPage() {
   const router = useRouter();
   const [wallets, setWallets] = useState<WatchlistWallet[]>([]);
   const [status, setStatus] = useState<SystemStatus | null>(null);
+  const [dataAsOf, setDataAsOf] = useState<string | null>(null);
   const [bandFilter, setBandFilter] = useState<string>("ALL");
   const [searchInput, setSearchInput] = useState("");
   const [sortDesc, setSortDesc] = useState(true);
@@ -35,8 +36,11 @@ export default function DashboardPage() {
       const [wRes, sRes] = await Promise.all([api.listWallets(), api.getSystemStatus()]);
       setWallets(wRes.data.wallets);
       setStatus(sRes.data);
+      setDataAsOf(sRes.meta.data_as_of || sRes.data.latest_coverage_at);
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.message : "Failed to connect to SentinelGraph API");
+      setError(
+        err instanceof ApiClientError ? err.message : "Failed to connect to SentinelGraph API"
+      );
     } finally {
       setLoading(false);
     }
@@ -49,7 +53,7 @@ export default function DashboardPage() {
   const filtered = useMemo(() => {
     const q = searchInput.trim().toLowerCase();
     const list = wallets.filter((w) => {
-      const matchBand = bandFilter === "ALL" || (w.risk_band || "INSUFFICIENT_DATA") === bandFilter;
+      const matchBand = bandFilter === "ALL" || (w.band || "INSUFFICIENT_DATA") === bandFilter;
       const matchQ =
         !q ||
         w.address.toLowerCase().includes(q) ||
@@ -57,8 +61,8 @@ export default function DashboardPage() {
       return matchBand && matchQ;
     });
     return [...list].sort((a, b) => {
-      const sa = a.risk_score ?? -1;
-      const sb = b.risk_score ?? -1;
+      const sa = a.score ?? -1;
+      const sb = b.score ?? -1;
       return sortDesc ? sb - sa : sa - sb;
     });
   }, [wallets, bandFilter, searchInput, sortDesc]);
@@ -72,7 +76,7 @@ export default function DashboardPage() {
       INSUFFICIENT_DATA: 0,
     };
     for (const w of wallets) {
-      const b = (w.risk_band || "INSUFFICIENT_DATA").toUpperCase();
+      const b = (w.band || "INSUFFICIENT_DATA").toUpperCase();
       counts[b] = (counts[b] || 0) + 1;
     }
     return counts;
@@ -86,15 +90,17 @@ export default function DashboardPage() {
     }
   };
 
-  const newestSnapshot = status?.label_snapshots?.[0]?.snapshot_date || "—";
-  const lastSuccessRun = status?.last_pipeline_runs?.find((r) => r.status === "SUCCEEDED");
+  const snap = status?.label_snapshots?.[0];
+  const snapDate = snap?.published_at
+    ? new Date(snap.published_at).toISOString().slice(0, 10)
+    : "—";
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-xl font-semibold text-sg-text">Watchlist &amp; Coverage</h1>
-          <DataAsOf value={status?.data_as_of} />
+          <DataAsOf value={dataAsOf} />
         </div>
         <button
           type="button"
@@ -139,16 +145,16 @@ export default function DashboardPage() {
         />
         <MetricCard
           label="OFAC Label Snapshot"
-          value={newestSnapshot}
-          sub={status?.label_snapshots?.[0]?.name || "OFAC SDN"}
+          value={snapDate}
+          sub={`${snap?.source || "OFAC SDN"} (${snap?.record_count ?? 0} addrs)`}
         />
         <MetricCard
-          label="Last Pipeline Success"
-          value={lastSuccessRun ? lastSuccessRun.run_type : "—"}
+          label="Core Transactions"
+          value={(status?.core_transactions ?? 0).toLocaleString()}
           sub={
-            lastSuccessRun?.finished_at
-              ? new Date(lastSuccessRun.finished_at).toLocaleString()
-              : "No runs recorded"
+            status?.latest_coverage_at
+              ? `Coverage: ${new Date(status.latest_coverage_at).toLocaleDateString()}`
+              : "Live Postgres"
           }
         />
       </div>
@@ -201,6 +207,7 @@ export default function DashboardPage() {
                 <th className="px-4 py-3">Kind / Class</th>
                 <th className="px-4 py-3">Review Priority</th>
                 <th className="px-4 py-3 text-right">Score</th>
+                <th className="px-4 py-3 text-right">Movements</th>
                 <th className="px-4 py-3">Coverage</th>
                 <th className="px-4 py-3">Last Scored</th>
                 <th className="px-4 py-3 text-right">Action</th>
@@ -217,18 +224,19 @@ export default function DashboardPage() {
                     {w.entity_class && w.entity_class !== "NONE" ? ` · ${w.entity_class}` : ""}
                   </td>
                   <td className="px-4 py-3">
-                    <BandChip band={w.risk_band} />
+                    <BandChip band={w.band} />
                   </td>
                   <td className="px-4 py-3 text-right font-mono font-semibold text-sg-text">
-                    {w.risk_score !== null && w.risk_score !== undefined
-                      ? Number(w.risk_score).toFixed(2)
-                      : "—"}
+                    {w.score !== null && w.score !== undefined ? Number(w.score).toFixed(2) : "—"}
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono text-sg-muted">
+                    {w.movement_count.toLocaleString()}
                   </td>
                   <td className="px-4 py-3">
                     <CoverageBadge status={w.coverage_status} />
                   </td>
                   <td className="px-4 py-3 font-mono text-sg-muted">
-                    {w.scored_at ? new Date(w.scored_at).toLocaleString() : "—"}
+                    {w.computed_at ? new Date(w.computed_at).toLocaleString() : "—"}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <Link
