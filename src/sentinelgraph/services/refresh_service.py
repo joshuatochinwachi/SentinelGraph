@@ -61,7 +61,11 @@ def refresh_watchlist_if_stale(
         if latest_cov.tzinfo is None:
             latest_cov = latest_cov.replace(tzinfo=UTC)
         if latest_cov > cutoff:
-            return {"skipped": True, "reason": "fresh", "latest_coverage_at": latest_cov.isoformat()}
+            return {
+                "skipped": True,
+                "reason": "fresh",
+                "latest_coverage_at": latest_cov.isoformat(),
+            }
 
     data = yaml.safe_load(watchlist_path.read_text(encoding="utf-8")) or {}
     items = data.get("watchlist", [])
