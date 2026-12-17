@@ -37,6 +37,36 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
     {
         "type": "function",
         "function": {
+            "name": "list_watchlist_wallets",
+            "description": "List covered/watchlist wallets with latest risk score and band.",
+            "parameters": {
+                "type": "object",
+                "properties": {"band": {"type": "string", "description": "Optional band filter"}},
+                "required": [],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_wallet_profile",
+            "description": (
+                "Get behavioural profile metrics M-01..M-18, protocol interactions, "
+                "and ingestion coverage for an EVM address."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "address": {"type": "string", "description": "42-char 0x EVM address"},
+                    "window_days": {"type": "integer", "default": 90},
+                },
+                "required": ["address"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
             "name": "get_wallet_risk_score",
             "description": (
                 "Get deterministic rule-based risk score (0-100), band, "
@@ -50,6 +80,62 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                     "recompute": {"type": "boolean", "default": False},
                 },
                 "required": ["address"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_wallet_relationships",
+            "description": (
+                "Get bounded 1-3 hop ego graph (OBSERVED edges and INFERRED connected groups) "
+                "for an EVM address."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "address": {"type": "string", "description": "42-char 0x EVM address"},
+                    "depth": {"type": "integer", "default": 2},
+                    "window_days": {"type": "integer", "default": 90},
+                },
+                "required": ["address"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "get_common_counterparties",
+            "description": (
+                "Find shared counterparties and Jaccard similarity between two addresses."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "address_a": {"type": "string", "description": "First 0x EVM address"},
+                    "address_b": {"type": "string", "description": "Second 0x EVM address"},
+                    "window_days": {"type": "integer", "default": 90},
+                },
+                "required": ["address_a", "address_b"],
+            },
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "find_connection_paths",
+            "description": (
+                "Find shortest observed transfer paths (up to 4 hops) between two wallets."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "from_address": {"type": "string", "description": "Source 0x EVM address"},
+                    "to_address": {"type": "string", "description": "Target 0x EVM address"},
+                    "max_hops": {"type": "integer", "default": 4},
+                    "window_days": {"type": "integer", "default": 90},
+                },
+                "required": ["from_address", "to_address"],
             },
         },
     },

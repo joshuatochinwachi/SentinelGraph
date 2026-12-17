@@ -34,7 +34,9 @@ def _check_get(
         print(f"[{tag}] GET {name:38s} -> {r.status_code} ({ms} ms) req_id={req_id}")
         if not ok:
             print(f"       body: {r.text[:300]}")
-        return ok, (r.json() if r.headers.get("content-type", "").startswith("application/json") else {})
+        return ok, (
+            r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
+        )
     except Exception as exc:
         print(f"[FAIL] GET {name:38s} -> EXCEPTION: {exc}")
         return False, {}
@@ -42,9 +44,7 @@ def _check_get(
 
 def _check_chat(client: httpx.Client) -> bool:
     t0 = time.perf_counter()
-    payload = {
-        "message": f"Get the risk score for {VITALIK} over 90 days and state the band."
-    }
+    payload = {"message": f"Get the risk score for {VITALIK} over 90 days and state the band."}
     try:
         r = client.post(f"{API_BASE}/api/v1/chat", json=payload, timeout=60.0)
         ms = round((time.perf_counter() - t0) * 1000, 1)
@@ -115,7 +115,9 @@ def _check_mcp(client: httpx.Client) -> bool:
         d2 = _parse_mcp_response(r2)
         tools = d2.get("result", {}).get("tools", [])
         ok2 = r2.status_code == 200 and len(tools) == 11
-        print(f"[{'PASS' if ok2 else 'FAIL'}] MCP tools/list -> {r2.status_code} count={len(tools)}")
+        print(
+            f"[{'PASS' if ok2 else 'FAIL'}] MCP tools/list -> {r2.status_code} count={len(tools)}"
+        )
 
         # 3. tools/call get_data_status
         r3 = client.post(
@@ -134,7 +136,31 @@ def _check_mcp(client: httpx.Client) -> bool:
         print(f"[{'PASS' if ok3 else 'FAIL'}] MCP tools/call(get_data_status) -> {r3.status_code}")
         if not ok3:
             print(f"       body: {json.dumps(d3)[:300]}")
-        return ok1 and ok2 and ok3
+
+        # 4. tools/call get_wallet_risk_score
+        r4 = client.post(
+            MCP_URL,
+            json={
+                "jsonrpc": "2.0",
+                "id": 4,
+                "method": "tools/call",
+                "params": {
+                    "name": "get_wallet_risk_score",
+                    "arguments": {"address": VITALIK, "window_days": 90},
+                },
+            },
+            headers=headers,
+            timeout=20.0,
+        )
+        d4 = _parse_mcp_response(r4)
+        ok4 = r4.status_code == 200 and "result" in d4 and not d4["result"].get("isError")
+        print(
+            f"[{'PASS' if ok4 else 'FAIL'}] "
+            f"MCP tools/call(get_wallet_risk_score) -> {r4.status_code}"
+        )
+        if not ok4:
+            print(f"       body: {json.dumps(d4)[:300]}")
+        return ok1 and ok2 and ok3 and ok4
     except Exception as exc:
         print(f"[FAIL] MCP check -> EXCEPTION: {exc}")
         return False

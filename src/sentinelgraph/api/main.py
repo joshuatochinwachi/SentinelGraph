@@ -9,7 +9,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, FastAPI, Query, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -35,6 +35,7 @@ from sentinelgraph.services.api_service import (
     get_wallet_transactions_paged,
     list_watchlist_wallets,
 )
+from sentinelgraph.services.job_worker import process_next_queued_job
 from sentinelgraph.services.risk_service import build_meta, get_system_status, get_wallet_risk
 
 settings_boot = get_settings()
@@ -601,6 +602,29 @@ def api_paths(
     return _envelope({"paths": paths}, total_count=len(paths))
 
 
+def _run_queued_jobs_bg() -> None:
+    """Execute queued ingestion jobs in the background for Railway single-API deploys."""
+    settings = get_settings()
+    engine = create_db_engine(settings.database_url)
+    try:
+        with engine.begin() as conn:
+            result = process_next_queued_job(conn, settings)
+        if result:
+            logger.info(
+                "job.bg.done",
+                job_id=result.get("job_id"),
+                status=result.get("status"),
+                address=result.get("address"),
+            )
+    except Exception as exc:
+        logger.error(
+            "job.bg.failed",
+            error_type=type(exc).__name__,
+            error=str(exc),
+            exc_info=True,
+        )
+
+
 @app.post(
     "/api/v1/wallets/{address}/ingestion",
     status_code=202,
@@ -609,6 +633,7 @@ def api_paths(
 def api_request_ingestion(
     address: str,
     request: Request,
+    background_tasks: BackgroundTasks,
     days: int = Query(default=180, ge=1, le=365),
 ) -> Any:
     """Queue an on-demand ingestion job (budgeted per key per day)."""
@@ -635,6 +660,8 @@ def api_request_ingestion(
             code="BUDGET_EXCEEDED",
             message="Daily ingestion request budget exceeded.",
         )
+    logger.info("job.queued", job_id=job.get("job_id") if job else None, address=norm, days=days)
+    background_tasks.add_task(_run_queued_jobs_bg)
     return _envelope(job, total_count=1)
 
 
@@ -839,6 +866,22 @@ async def api_chat(req: ChatRequest) -> Any:
         with engine.begin() as conn:
             if name == "get_data_status":
                 out: dict[str, Any] = get_system_status(conn)
+            elif name == "list_watchlist_wallets":
+                band = args.get("band")
+                out = {"wallets": list_watchlist_wallets(conn, band=str(band) if band else None)}
+            elif name == "get_wallet_profile":
+                addr = normalize_address(str(args.get("address", "")))
+                if addr is None:
+                    out = {"error": {"code": "INVALID_ADDRESS"}}
+                else:
+                    p = get_wallet_profile_data(
+                        conn,
+                        address=addr,
+                        protocol_registry_path=Path(settings.protocol_registry_path),
+                        chain_id=settings.default_chain_id,
+                        window_days=int(args.get("window_days", 90)),
+                    )
+                    out = p if p is not None else {"error": {"code": "WALLET_NOT_INGESTED"}}
             elif name == "get_wallet_risk_score":
                 addr = normalize_address(str(args.get("address", "")))
                 if addr is None:
@@ -853,6 +896,44 @@ async def api_chat(req: ChatRequest) -> Any:
                         recompute=bool(args.get("recompute", False)),
                     )
                     out = r if r is not None else {"error": {"code": "WALLET_NOT_INGESTED"}}
+            elif name == "get_wallet_relationships":
+                addr = normalize_address(str(args.get("address", "")))
+                if addr is None:
+                    out = {"error": {"code": "INVALID_ADDRESS"}}
+                else:
+                    g = get_wallet_relationships_data(
+                        conn,
+                        address=addr,
+                        window_days=int(args.get("window_days", 90)),
+                        depth=min(3, max(1, int(args.get("depth", 2)))),
+                    )
+                    out = g if g is not None else {"error": {"code": "WALLET_NOT_INGESTED"}}
+            elif name == "get_common_counterparties":
+                na = normalize_address(str(args.get("address_a", "")))
+                nb = normalize_address(str(args.get("address_b", "")))
+                if na is None or nb is None:
+                    out = {"error": {"code": "INVALID_ADDRESS"}}
+                else:
+                    out = get_common_counterparties_data(
+                        conn,
+                        addr_a=na,
+                        addr_b=nb,
+                        window_days=int(args.get("window_days", 90)),
+                    )
+            elif name == "find_connection_paths":
+                nf = normalize_address(str(args.get("from_address", "")))
+                nt = normalize_address(str(args.get("to_address", "")))
+                if nf is None or nt is None:
+                    out = {"error": {"code": "INVALID_ADDRESS"}}
+                else:
+                    paths = get_paths_data(
+                        conn,
+                        from_addr=nf,
+                        to_addr=nt,
+                        window_days=int(args.get("window_days", 90)),
+                        max_hops=min(4, max(1, int(args.get("max_hops", 4)))),
+                    )
+                    out = {"paths": paths}
             else:
                 out = {"error": {"code": "NOT_FOUND", "message": f"Unknown tool {name}"}}
         collected_outputs.append(out)
