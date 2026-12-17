@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { handleSmartScrollWheel } from "@/components/MotionPrimitives";
 import {
   Check,
   ChevronDown,
@@ -262,8 +263,8 @@ export function InvestigatorWalkthrough() {
             {/* Chat Feed */}
             <div
               ref={chatScrollRef}
-              data-lenis-prevent
-              className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 overscroll-contain"
+              onWheel={handleSmartScrollWheel}
+              className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3"
             >
               {visibleSteps.map((step) => {
                 if (step.role === "user") {

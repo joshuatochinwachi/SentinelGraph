@@ -5,7 +5,7 @@ import { AlertTriangle, Loader2, Send, ShieldCheck, Wrench } from "lucide-react"
 import { api, ApiClientError } from "@/lib/api";
 import type { ChatResponse, ToolTraceItem, WatchlistWallet } from "@/lib/types";
 import { ErrorState, shortHex } from "@/components/ui";
-import { Reveal } from "@/components/MotionPrimitives";
+import { handleSmartScrollWheel, Reveal } from "@/components/MotionPrimitives";
 import { InvestigatorWalkthrough } from "@/components/InvestigatorWalkthrough";
 import { MarkdownMessage } from "@/components/MarkdownMessage";
 
@@ -115,8 +115,8 @@ export default function InvestigatePage() {
         <div className="lg:col-span-2 glass-panel rounded-2xl flex flex-col min-h-0 h-[540px] lg:h-[68vh]">
           <div
             ref={chatScrollRef}
-            data-lenis-prevent
-            className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4 overscroll-contain"
+            onWheel={handleSmartScrollWheel}
+            className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4"
           >
             {messages.length === 0 && (
               <div className="space-y-3 py-4">
@@ -224,8 +224,8 @@ export default function InvestigatePage() {
           </div>
 
           <div
-            data-lenis-prevent
-            className="flex-1 min-h-0 overflow-y-auto pt-3 space-y-2.5 overscroll-contain"
+            onWheel={handleSmartScrollWheel}
+            className="flex-1 min-h-0 overflow-y-auto pt-3 space-y-2.5"
           >
             {activeTrace.length === 0 ? (
               <div className="text-xs text-sg-muted leading-relaxed">

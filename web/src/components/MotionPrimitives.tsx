@@ -1,7 +1,26 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useRef, type ReactNode, type WheelEvent } from "react";
 import { motion, useInView } from "framer-motion";
+
+export function handleSmartScrollWheel(e: WheelEvent<HTMLDivElement>) {
+  const el = e.currentTarget;
+  const hasOverflow = el.scrollHeight > el.clientHeight + 2;
+  if (!hasOverflow) {
+    el.removeAttribute("data-lenis-prevent");
+    return;
+  }
+  const atTop = el.scrollTop <= 1;
+  const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+  const goingUp = e.deltaY < 0;
+  const goingDown = e.deltaY > 0;
+
+  if ((goingUp && !atTop) || (goingDown && !atBottom)) {
+    el.setAttribute("data-lenis-prevent", "true");
+  } else {
+    el.removeAttribute("data-lenis-prevent");
+  }
+}
 
 export function Reveal({
   children,
