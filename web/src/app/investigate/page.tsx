@@ -6,6 +6,7 @@ import { api, ApiClientError } from "@/lib/api";
 import type { ChatResponse, ToolTraceItem, WatchlistWallet } from "@/lib/types";
 import { ErrorState, shortHex } from "@/components/ui";
 import { Reveal } from "@/components/MotionPrimitives";
+import { InvestigatorWalkthrough } from "@/components/InvestigatorWalkthrough";
 
 interface ChatTurn {
   role: "user" | "assistant";
@@ -236,6 +237,8 @@ export default function InvestigatePage() {
           </div>
         </div>
       </div>
+
+      <InvestigatorWalkthrough />
     </div>
   );
 }
