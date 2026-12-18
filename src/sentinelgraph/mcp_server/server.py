@@ -18,6 +18,7 @@ import httpx
 import uvicorn
 from mcp.server.mcpserver import MCPServer
 from mcp.types import ToolAnnotations
+from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Route
@@ -125,7 +126,9 @@ def _call_api(method: str, path: str, params: dict[str, Any] | None = None) -> d
         return {
             "error": {
                 "code": "UPSTREAM_UNAVAILABLE",
-                "message": "SentinelGraph backend is temporarily unavailable. Please retry shortly.",
+                "message": (
+                    "SentinelGraph backend is temporarily unavailable. Please retry shortly."
+                ),
             }
         }
 
@@ -564,7 +567,6 @@ def main() -> None:
         auth_token = os.getenv("MCP_AUTH_TOKEN", "").strip()
         max_body_bytes = 262_144  # 256 KB payload cap
 
-        @starlette_app.middleware("http")
         async def _mcp_security_middleware(request: Request, call_next: Any) -> Response:
             if request.url.path not in ("/", "/favicon.ico"):
                 if auth_token:
@@ -590,6 +592,7 @@ def main() -> None:
             resp.headers["Cache-Control"] = "no-store"
             return resp
 
+        starlette_app.add_middleware(BaseHTTPMiddleware, dispatch=_mcp_security_middleware)
         uvicorn.run(starlette_app, host=host, port=port)
     else:
         mcp.run(transport="stdio")
