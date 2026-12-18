@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ChevronDown, ChevronRight, Download, Loader2, Network } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api";
 import type {
@@ -329,6 +330,89 @@ export default function WalletDetailPage() {
               </div>
 
               {job.error && <div className="text-xs font-mono text-[#FF6B63] mt-1">{job.error}</div>}
+
+              <AnimatePresence>
+                {ingesting && elapsedSec >= 30 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                    transition={{ duration: 0.35 }}
+                    className="mt-2 p-3.5 rounded-xl bg-[#00ff88]/[0.07] border border-[#00ff88]/30 flex items-center gap-3.5"
+                  >
+                    <motion.div
+                      animate={{
+                        y: [0, -5, 0],
+                        rotate: [-5, 5, -5],
+                      }}
+                      transition={{
+                        duration: 1.6,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      }}
+                      className="shrink-0"
+                    >
+                      <svg
+                        viewBox="0 0 48 48"
+                        className="w-11 h-11 drop-shadow-[0_0_10px_rgba(0,255,136,0.45)]"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <circle
+                          cx="24"
+                          cy="24"
+                          r="20"
+                          fill="#071a10"
+                          stroke="#00ff88"
+                          strokeWidth="2.5"
+                        />
+                        <motion.ellipse
+                          cx="17.5"
+                          cy="19"
+                          rx="2.2"
+                          ry="2.6"
+                          fill="#00ff88"
+                          animate={{ scaleY: [1, 1, 0.15, 1, 1] }}
+                          transition={{
+                            duration: 3.2,
+                            repeat: Infinity,
+                            times: [0, 0.45, 0.5, 0.55, 1],
+                          }}
+                        />
+                        <motion.ellipse
+                          cx="30.5"
+                          cy="19"
+                          rx="2.2"
+                          ry="2.6"
+                          fill="#00ff88"
+                          animate={{ scaleY: [1, 1, 0.15, 1, 1] }}
+                          transition={{
+                            duration: 3.2,
+                            repeat: Infinity,
+                            times: [0, 0.45, 0.5, 0.55, 1],
+                          }}
+                        />
+                        <path
+                          d="M15.5 27.5 C18.5 33, 29.5 33, 32.5 27.5"
+                          stroke="#00ff88"
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </motion.div>
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="text-xs font-semibold text-[#00ff88]">
+                        Hang tight — this wallet has a rich on-chain history!
+                      </div>
+                      <p className="text-[11px] text-white/80 leading-relaxed">
+                        Please exercise a little patience while we verify every transaction from
+                        Ethereum mainnet. SentinelGraph never guesses data — your full report will
+                        load automatically as soon as scoring finishes.
+                      </p>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           )}
           {error && <ErrorState message={error} />}
