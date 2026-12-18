@@ -8,9 +8,9 @@ import respx
 from sqlalchemy import text
 
 from sentinelgraph.db import assert_safe_test_db, create_db_engine
-from sentinelgraph.ingest.etherscan import EtherscanClient, ProviderTransientError
-from sentinelgraph.ingest.planner import ingest_wallet_feed_resumable
-from sentinelgraph.ingest.raw_store import finish_ingestion_run, start_ingestion_run
+from sentinelgraph.extract.etherscan import EtherscanClient, ProviderTransientError
+from sentinelgraph.extract.planner import ingest_wallet_feed_resumable
+from sentinelgraph.load.raw_store import finish_ingestion_run, start_ingestion_run
 
 
 def _no_sleep(_: float) -> None:

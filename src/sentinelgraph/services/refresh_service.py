@@ -12,11 +12,11 @@ from sqlalchemy import text
 from sentinelgraph.config import Settings
 from sentinelgraph.db import create_db_engine
 from sentinelgraph.dq.checks import run_dq_checks
-from sentinelgraph.ingest.etherscan import EtherscanClient
-from sentinelgraph.ingest.planner import compute_safe_to_block, ingest_wallet_feed_resumable
-from sentinelgraph.ingest.raw_store import finish_ingestion_run, start_ingestion_run
+from sentinelgraph.extract.etherscan import EtherscanClient
+from sentinelgraph.extract.planner import compute_safe_to_block, ingest_wallet_feed_resumable
+from sentinelgraph.load.raw_store import finish_ingestion_run, start_ingestion_run
 from sentinelgraph.logging_config import get_logger
-from sentinelgraph.normalize.tx_normalizer import (
+from sentinelgraph.transform.tx_normalizer import (
     detect_address_kinds,
     normalize_address,
     normalize_internal_txs,

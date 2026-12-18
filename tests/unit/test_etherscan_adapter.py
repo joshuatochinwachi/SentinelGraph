@@ -9,12 +9,12 @@ import httpx
 import pytest
 import respx
 
-from sentinelgraph.ingest.etherscan import (
+from sentinelgraph.extract.etherscan import (
     EtherscanClient,
     ProviderAuthError,
     ProviderRateLimitError,
 )
-from sentinelgraph.ingest.limiter import TokenBucketLimiter
+from sentinelgraph.extract.limiter import TokenBucketLimiter
 
 FIXTURE_PATH = (
     Path(__file__).resolve().parents[1]

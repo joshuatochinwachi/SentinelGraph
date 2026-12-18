@@ -12,18 +12,19 @@ from sentinelgraph import __version__
 from sentinelgraph.config import get_settings
 from sentinelgraph.db import create_db_engine
 from sentinelgraph.dq.checks import run_dq_checks
-from sentinelgraph.ingest.etherscan import EtherscanClient
-from sentinelgraph.ingest.ofac import download_ofac_xml, load_ofac_snapshot, parse_ofac_xml
-from sentinelgraph.ingest.planner import compute_safe_to_block, ingest_wallet_feed_resumable
-from sentinelgraph.ingest.raw_store import (
+from sentinelgraph.extract.etherscan import EtherscanClient
+from sentinelgraph.extract.ofac import download_ofac_xml, parse_ofac_xml
+from sentinelgraph.extract.planner import compute_safe_to_block, ingest_wallet_feed_resumable
+from sentinelgraph.load.ofac_loader import load_ofac_snapshot
+from sentinelgraph.load.raw_store import (
     finish_ingestion_run,
     insert_raw_records,
     record_api_fetch,
     record_wallet_coverage,
     start_ingestion_run,
 )
-from sentinelgraph.normalize.rebuild import rebuild_core_from_raw
-from sentinelgraph.normalize.tx_normalizer import (
+from sentinelgraph.transform.rebuild import rebuild_core_from_raw
+from sentinelgraph.transform.tx_normalizer import (
     detect_address_kinds,
     normalize_address,
     normalize_internal_txs,

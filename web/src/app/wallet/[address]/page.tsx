@@ -23,6 +23,9 @@ import {
   EmptyState,
   ErrorState,
   EvidenceKindChip,
+  formatKindClass,
+  formatUtcDateTime,
+  formatWarningLabel,
   MetricCard,
   TxHashLink,
 } from "@/components/ui";
@@ -257,15 +260,15 @@ export default function WalletDetailPage() {
             <div className="flex flex-wrap items-center gap-2">
               <BandChip band={risk.band} />
               <CoverageBadge status={cov?.status || risk.coverage_status} />
-              <span className="text-xs font-mono px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.09] text-sg-muted">
-                {profile.address_kind || "UNKNOWN"} · {profile.entity_class || "NONE"}
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.09] text-sg-muted">
+                {formatKindClass(profile.address_kind, profile.entity_class)}
               </span>
               {warnings.map((w) => (
                 <span
                   key={w}
-                  className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-[#E3B341]/10 border border-[#E3B341]/35 text-[#F2C94C]"
+                  className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#E3B341]/10 border border-[#E3B341]/35 text-[#F2C94C]"
                 >
-                  {w}
+                  {formatWarningLabel(w)}
                 </span>
               ))}
             </div>
@@ -274,12 +277,16 @@ export default function WalletDetailPage() {
           <div className="flex flex-wrap items-center justify-between sm:justify-end gap-4">
             <div className="sm:text-right">
               <div className="text-[11px] uppercase tracking-wider text-sg-muted">Risk Score</div>
-              <div className="text-3xl font-mono font-bold text-white">
-                {risk.score !== null && risk.score !== undefined
-                  ? Number(risk.score).toFixed(2)
-                  : "—"}
-                <span className="text-xs text-sg-muted font-normal"> / 100</span>
-              </div>
+              {risk.score !== null && risk.score !== undefined ? (
+                <div className="text-3xl font-mono font-bold text-white">
+                  {Number(risk.score).toFixed(2)}
+                  <span className="text-xs text-sg-muted font-normal"> / 100</span>
+                </div>
+              ) : (
+                <div className="text-sm font-medium text-sg-muted mt-1">
+                  N/A · Limited recent activity
+                </div>
+              )}
             </div>
 
             <div className="flex items-center gap-1 bg-white/[0.04] border border-white/[0.08] rounded-xl p-1">
@@ -601,8 +608,8 @@ export default function WalletDetailPage() {
               <tbody className="divide-y divide-white/[0.06]">
                 {txs.map((t, idx) => (
                   <tr key={`${t.tx_hash}-${idx}`} className="hover:bg-[#00ff88]/[0.03]">
-                    <td className="px-4 py-3 font-mono text-sg-muted whitespace-nowrap">
-                      {t.block_time ? new Date(t.block_time).toISOString().replace(".000Z", "Z") : "—"}
+                    <td className="px-4 py-3 text-sg-muted whitespace-nowrap">
+                      {formatUtcDateTime(t.block_time)}
                     </td>
                     <td className="px-4 py-3">
                       <TxHashLink hash={t.tx_hash} />

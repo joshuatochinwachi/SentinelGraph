@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { api, ApiClientError } from "@/lib/api";
 import type { DqCheck, SystemStatus } from "@/lib/types";
-import { DataAsOf, ErrorState, MetricCard } from "@/components/ui";
+import { DataAsOf, ErrorState, formatUtcDateTime, MetricCard } from "@/components/ui";
 import { Reveal } from "@/components/MotionPrimitives";
 
 export default function StatusPage() {
@@ -149,8 +149,8 @@ export default function StatusPage() {
                   <td className="px-4 py-3 font-mono text-sg-muted">
                     {typeof c.observed === "object" ? JSON.stringify(c.observed) : String(c.observed)}
                   </td>
-                  <td className="px-4 py-3 font-mono text-sg-muted">
-                    {new Date(c.checked_at).toLocaleString()}
+                  <td className="px-4 py-3 text-sg-muted whitespace-nowrap">
+                    {formatUtcDateTime(c.checked_at)}
                   </td>
                 </tr>
               ))}

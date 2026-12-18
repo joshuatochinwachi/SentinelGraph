@@ -13,13 +13,22 @@ import {
   DataAsOf,
   EmptyState,
   ErrorState,
+  formatKindClass,
+  formatUtcDateTime,
   MetricCard,
 } from "@/components/ui";
 import { Reveal } from "@/components/MotionPrimitives";
 import { OnboardingGuide } from "@/components/OnboardingGuide";
 import { WatchlistGlossary } from "@/components/WatchlistGlossary";
 
-const BANDS = ["ALL", "HIGH", "ELEVATED", "MODERATE", "LOW", "INSUFFICIENT_DATA"] as const;
+const BANDS: { key: string; label: string }[] = [
+  { key: "ALL", label: "All" },
+  { key: "HIGH", label: "High" },
+  { key: "ELEVATED", label: "Elevated" },
+  { key: "MODERATE", label: "Moderate" },
+  { key: "LOW", label: "Low" },
+  { key: "INSUFFICIENT_DATA", label: "Limited Activity" },
+];
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -180,14 +189,14 @@ export default function DashboardPage() {
           <MetricCard
             label="Moderate / Low"
             value={`${bandCounts.MODERATE} / ${bandCounts.LOW}`}
-            sub={`Insufficient data: ${bandCounts.INSUFFICIENT_DATA}`}
+            sub={`Limited activity: ${bandCounts.INSUFFICIENT_DATA}`}
           />
         </Reveal>
         <Reveal delay={0.16}>
           <MetricCard
             label="OFAC Label Snapshot"
             value={snapDate}
-            sub={`${snap?.source || "OFAC SDN"} (${snap?.record_count ?? 0} addrs)`}
+            sub={`OFAC SDN (${snap?.record_count ?? 0} addresses)`}
           />
         </Reveal>
         <Reveal delay={0.2}>
@@ -210,16 +219,16 @@ export default function DashboardPage() {
         <div className="flex flex-wrap gap-1.5">
           {BANDS.map((b) => (
             <button
-              key={b}
+              key={b.key}
               type="button"
-              onClick={() => setBandFilter(b)}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-mono border transition-all min-h-[34px] ${
-                bandFilter === b
+              onClick={() => setBandFilter(b.key)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all min-h-[34px] ${
+                bandFilter === b.key
                   ? "bg-[#00ff88]/15 border-[#00ff88]/45 text-[#00ff88]"
-                  : "glass-panel text-white/60 hover:text-white"
+                  : "glass-panel text-white/65 hover:text-white"
               }`}
             >
-              {b}
+              {b.label}
             </button>
           ))}
         </div>
@@ -258,16 +267,17 @@ export default function DashboardPage() {
                 <div className="flex items-center justify-between gap-2">
                   <AddressChip address={w.address} />
                   <span className="font-mono text-sm font-semibold text-white">
-                    {w.score !== null && w.score !== undefined ? Number(w.score).toFixed(2) : "—"}
+                    {w.score !== null && w.score !== undefined ? Number(w.score).toFixed(2) : "N/A"}
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <BandChip band={w.band} />
                   <CoverageBadge status={w.coverage_status} />
                 </div>
-                <div className="flex items-center justify-between text-[11px] font-mono text-sg-muted pt-1 border-t border-white/[0.06]">
+                <div className="flex items-center justify-between text-[11px] text-sg-muted pt-1 border-t border-white/[0.06]">
                   <span>
-                    {w.address_kind || "UNKNOWN"} · {(w.movement_count ?? 0).toLocaleString()} movs
+                    {formatKindClass(w.address_kind, w.entity_class)} ·{" "}
+                    {(w.movement_count ?? 0).toLocaleString()} movs
                   </span>
                   <span className="text-[#00ff88] inline-flex items-center gap-1">
                     Open <ArrowRight className="w-3 h-3" />
@@ -298,15 +308,18 @@ export default function DashboardPage() {
                     <td className="px-4 py-3.5">
                       <AddressChip address={w.address} linkToWallet />
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-sg-muted">
-                      {w.address_kind || "UNKNOWN"}
-                      {w.entity_class && w.entity_class !== "NONE" ? ` · ${w.entity_class}` : ""}
+                    <td className="px-4 py-3.5 text-sg-muted">
+                      {formatKindClass(w.address_kind, w.entity_class)}
                     </td>
                     <td className="px-4 py-3.5">
                       <BandChip band={w.band} />
                     </td>
                     <td className="px-4 py-3.5 text-right font-mono font-semibold text-white">
-                      {w.score !== null && w.score !== undefined ? Number(w.score).toFixed(2) : "—"}
+                      {w.score !== null && w.score !== undefined ? (
+                        Number(w.score).toFixed(2)
+                      ) : (
+                        <span className="text-sg-muted font-normal">N/A</span>
+                      )}
                     </td>
                     <td className="px-4 py-3.5 text-right font-mono text-sg-muted">
                       {(w.movement_count ?? 0).toLocaleString()}
@@ -314,8 +327,8 @@ export default function DashboardPage() {
                     <td className="px-4 py-3.5">
                       <CoverageBadge status={w.coverage_status} />
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-sg-muted">
-                      {w.computed_at ? new Date(w.computed_at).toLocaleString() : "—"}
+                    <td className="px-4 py-3.5 text-sg-muted whitespace-nowrap">
+                      {w.computed_at ? formatUtcDateTime(w.computed_at) : "Pending"}
                     </td>
                     <td className="px-4 py-3.5 text-right">
                       <Link

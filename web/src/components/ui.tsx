@@ -109,28 +109,28 @@ export function TxHashLink({ hash }: { hash: string }) {
 
 const BAND_META: Record<string, { label: string; color: string; bg: string }> = {
   HIGH: {
-    label: "Review priority: High",
+    label: "Priority: High",
     color: "text-[#FF6B63]",
     bg: "bg-[#E5534B]/15 border-[#E5534B]/40",
   },
   ELEVATED: {
-    label: "Review priority: Elevated",
+    label: "Priority: Elevated",
     color: "text-[#FF9E57]",
     bg: "bg-[#F08A3C]/15 border-[#F08A3C]/40",
   },
   MODERATE: {
-    label: "Review priority: Moderate",
+    label: "Priority: Moderate",
     color: "text-[#F2C94C]",
     bg: "bg-[#E3B341]/15 border-[#E3B341]/40",
   },
   LOW: {
-    label: "Review priority: Low",
+    label: "Priority: Low",
     color: "text-[#00ff88]",
     bg: "bg-[#00ff88]/10 border-[#00ff88]/35",
   },
   INSUFFICIENT_DATA: {
-    label: "Insufficient data",
-    color: "text-white/65",
+    label: "Limited Activity",
+    color: "text-white/70",
     bg: "bg-white/[0.04] border-white/[0.12]",
   },
 };
@@ -164,6 +164,14 @@ export function EvidenceKindChip({ kind }: { kind: string }) {
 
 export function CoverageBadge({ status }: { status?: string | null }) {
   const s = (status || "NONE").toUpperCase();
+  const label =
+    s === "COMPLETE"
+      ? "Complete"
+      : s === "TRUNCATED"
+      ? "Capped"
+      : s === "PARTIAL"
+      ? "Partial"
+      : "Pending";
   const cls =
     s === "COMPLETE"
       ? "text-[#00ff88] bg-[#00ff88]/10 border-[#00ff88]/30"
@@ -172,24 +180,62 @@ export function CoverageBadge({ status }: { status?: string | null }) {
       : "text-white/60 bg-white/[0.04] border-white/[0.1]";
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-mono whitespace-nowrap ${cls}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-medium whitespace-nowrap ${cls}`}
     >
-      {s}
+      {label}
     </span>
   );
 }
 
-export function safeIsoDate(value?: string | null): string {
-  if (!value) return "unavailable";
+export function formatUtcDateTime(value?: string | null): string {
+  if (!value) return "Unavailable";
   const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? String(value) : d.toISOString().replace(".000Z", "Z");
+  if (Number.isNaN(d.getTime())) return String(value);
+  const formatted = d.toLocaleString("en-US", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "UTC",
+  });
+  return `${formatted} UTC`;
+}
+
+export function formatKindClass(kind?: string | null, entityClass?: string | null): string {
+  const kMap: Record<string, string> = {
+    EOA: "User Wallet",
+    CONTRACT: "Smart Contract",
+    UNKNOWN: "Unclassified",
+  };
+  const cMap: Record<string, string> = {
+    HIGH_VOLUME_ENTITY: "High-Volume Router",
+    KNOWN_INFRASTRUCTURE: "Infrastructure",
+  };
+  const kLabel = kMap[(kind || "UNKNOWN").toUpperCase()] || "Unclassified";
+  const cLabel = entityClass && entityClass !== "NONE" ? cMap[entityClass.toUpperCase()] : "";
+  return cLabel ? `${kLabel} · ${cLabel}` : kLabel;
+}
+
+export function formatWarningLabel(code: string): string {
+  const map: Record<string, string> = {
+    HIGH_VOLUME_ENTITY: "High-Volume Router",
+    KNOWN_INFRASTRUCTURE: "Infrastructure",
+    LOW_ACTIVITY: "Low Activity",
+    TRUNCATED: "Capped Feed",
+    PARTIAL_COVERAGE: "Partial Coverage",
+    DATA_STALE: "Stale Data",
+    DECIMALS_UNKNOWN: "Unknown Decimals",
+  };
+  return map[code.toUpperCase()] || code.replace(/_/g, " ");
 }
 
 export function DataAsOf({ value, windowDays }: { value?: string | null; windowDays?: number | null }) {
   return (
-    <span className="text-xs font-mono text-sg-muted break-all">
-      {windowDays ? `Window: ${windowDays}d · ` : ""}
-      data_as_of: {safeIsoDate(value)}
+    <span className="text-xs font-mono text-sg-muted">
+      {windowDays ? `Window: ${windowDays} days · ` : ""}
+      Last updated: {formatUtcDateTime(value)}
     </span>
   );
 }

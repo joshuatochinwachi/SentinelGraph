@@ -21,7 +21,7 @@ from sentinelgraph.engine.models import (
     load_ruleset,
 )
 from sentinelgraph.engine.scoring import score_wallet
-from sentinelgraph.normalize.tx_normalizer import normalize_address
+from sentinelgraph.transform.tx_normalizer import normalize_address
 
 
 def build_meta(

@@ -21,7 +21,7 @@ from sentinelgraph.engine.graph import (
 from sentinelgraph.engine.models import MovementRecord, load_ruleset
 from sentinelgraph.engine.profile import compute_wallet_profile
 from sentinelgraph.engine.scoring import score_wallet
-from sentinelgraph.normalize.tx_normalizer import normalize_address
+from sentinelgraph.transform.tx_normalizer import normalize_address
 from sentinelgraph.services.risk_service import load_wallet_window
 
 

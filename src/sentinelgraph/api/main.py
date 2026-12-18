@@ -26,7 +26,7 @@ from sentinelgraph.config import get_settings
 from sentinelgraph.db import create_db_engine
 from sentinelgraph.engine.models import load_ruleset
 from sentinelgraph.logging_config import configure_logging, get_logger
-from sentinelgraph.normalize.tx_normalizer import normalize_address
+from sentinelgraph.transform.tx_normalizer import normalize_address
 from sentinelgraph.services.api_service import (
     create_ingestion_job,
     get_common_counterparties_data,
