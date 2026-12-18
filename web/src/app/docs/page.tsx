@@ -188,14 +188,13 @@ export default function DocsPage() {
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Watchlist
         </Link>
-        <a
-          href="https://sentinelgraph-api.joshuatochinwachi.online/docs"
-          target="_blank"
-          rel="noopener noreferrer"
+        <button
+          type="button"
+          onClick={() => scrollTo("mcp")}
           className="inline-flex items-center gap-1.5 text-xs font-mono text-[#00ff88] hover:underline"
         >
-          Interactive Swagger API Docs <ExternalLink className="w-3.5 h-3.5" />
-        </a>
+          Connect External AI via MCP <ExternalLink className="w-3.5 h-3.5" />
+        </button>
       </div>
 
       {/* Mobile Section Pills */}
@@ -328,14 +327,17 @@ export default function DocsPage() {
                 Watchlist table for all visitors.
               </li>
               <li>
-                <strong>Wallet Detail (/wallet/[address]):</strong> Switch between 7d, 30d, and 90d
-                windows across Overview charts, Findings + Etherscan evidence links, Relationships
-                (counterparty overlap &amp; ego graph), and Transactions.
+                <strong>Wallet Detail (/wallet/[address]):</strong> Switch between{" "}
+                <span className="text-white font-medium">30d, 90d, and 180d</span> windows across
+                Overview charts (dense 30/90/180-bar Daily Activity + 24h UTC distribution),
+                Findings + Etherscan evidence links, Relationships (6-column Top Counterparties,
+                1-hop / 2-hop Observed Graph Edges, and Jaccard overlap), and Transactions. Unseen
+                addresses automatically show a real-time ingestion progress bar with ETA.
               </li>
               <li>
-                <strong>Investigate AI (/investigate):</strong> Ask questions in plain English,
-                watch live tool calls in the Tool Trace panel, and verify every cited hash with the
-                Grounded badge.
+                <strong>Investigate AI (/investigate):</strong> Ask questions in plain English with
+                multi-turn session memory, pre-filled prompts from any wallet page, 6 starter
+                prompts, live Tool Trace inspection, and a Grounded verification badge.
               </li>
               <li>
                 <strong>System Status (/status):</strong> View live covered wallet count, core
@@ -578,14 +580,17 @@ export default function DocsPage() {
 
           <section id="pipeline" className="glass-panel rounded-2xl p-6 space-y-3">
             <h2 className="text-xl font-semibold text-white">
-              Data Pipeline &amp; 6-Hour Auto-Refresh
+              Data Pipeline &amp; 1-Hour Auto-Refresh
             </h2>
             <p className="text-xs leading-relaxed text-white/80">
-              The Railway API runs an automatic background scheduler every{" "}
-              <strong className="text-[#00ff88]">6 hours</strong> (and on startup when existing
-              coverage is older than 6 hours) to incrementally sync the 12 watchlist wallets from
-              Etherscan V2, normalize transfers, run the Data Quality suite (DQ-01..DQ-12), and
-              refresh deterministic risk scores.
+              The backend runs an automatic background scheduler every{" "}
+              <strong className="text-[#00ff88]">1 hour</strong> (and on startup when existing
+              coverage is older than 1 hour) to check U.S. Treasury&apos;s live{" "}
+              <code className="text-[#00ff88]">SDN_ADVANCED.XML</code> for OFAC updates,
+              incrementally sync the 12-address curated benchmark baseline from Etherscan V2,
+              normalize transfers, run the Data Quality suite (DQ-01..DQ-12), and refresh
+              deterministic risk scores. User-searched addresses are ingested on demand and
+              persisted to the shared watchlist.
             </p>
           </section>
 
@@ -616,12 +621,12 @@ export default function DocsPage() {
             <div className="space-y-3 text-xs">
               <div>
                 <div className="font-semibold text-white">
-                  Why do some OFAC wallets show INSUFFICIENT_DATA?
+                  Why do some OFAC wallets show Limited Activity (N/A)?
                 </div>
                 <p className="text-sg-muted mt-0.5 leading-relaxed">
                   Because SentinelGraph only uses real Ethereum mainnet data. Historical sanctioned
-                  addresses with 0 transactions in the recent block window are honestly marked
-                  INSUFFICIENT_DATA instead of inventing a synthetic score.
+                  addresses with fewer than 5 movements in the selected window are honestly marked
+                  Limited Activity (N/A) instead of inventing a synthetic score.
                 </p>
               </div>
               <div>

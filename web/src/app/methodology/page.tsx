@@ -7,7 +7,7 @@ import { BandChip, ErrorState, EvidenceKindChip } from "@/components/ui";
 import { Reveal } from "@/components/MotionPrimitives";
 
 const BANDS = [
-  { band: "INSUFFICIENT_DATA", range: "N/A", meaning: "Too few movements or incomplete coverage for reliable scoring." },
+  { band: "INSUFFICIENT_DATA", range: "N/A", meaning: "Fewer than 5 movements or incomplete coverage in the selected window — SentinelGraph never guesses a score." },
   { band: "LOW", range: "0 – 19", meaning: "Low review priority; no elevated behavioural or sanctions indicators." },
   { band: "MODERATE", range: "20 – 44", meaning: "Moderate review priority; minor structural or volume patterns observed." },
   { band: "ELEVATED", range: "45 – 69", meaning: "Elevated review priority; multiple risk indicators warrant analyst review." },

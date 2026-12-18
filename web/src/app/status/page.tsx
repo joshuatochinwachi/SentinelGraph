@@ -56,6 +56,14 @@ export default function StatusPage() {
           Pipeline &amp; Data Quality Status
         </h1>
         <DataAsOf value={dataAsOf} />
+        <p className="text-[11px] text-sg-muted">
+          SentinelGraph checks U.S. Treasury&apos;s live{" "}
+          <code className="text-[#00ff88]">SDN_ADVANCED.XML</code>, refreshes the 12-address
+          curated benchmark baseline, runs DQ checks, and re-scores automatically every{" "}
+          <span className="text-white font-medium">1 hour</span>.{" "}
+          <span className="text-white/80">Published At</span> reflects Treasury&apos;s official
+          publication date.
+        </p>
       </Reveal>
 
       {error && <ErrorState message={error} />}
