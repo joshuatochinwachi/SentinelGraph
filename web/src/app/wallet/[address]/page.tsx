@@ -351,6 +351,43 @@ export default function WalletDetailPage() {
     ? m["M-17_protocol_interactions"]
     : [];
 
+  const dailyMap = new Map<string, number>();
+  for (const d of dailySeries) {
+    if (d?.date) dailyMap.set(String(d.date).slice(0, 10), Number(d.tx_count ?? 0));
+  }
+  const anchorRaw = dataAsOf || risk.computed_at;
+  const anchorDate = anchorRaw ? new Date(anchorRaw) : new Date();
+  const anchorUtcMs = Number.isNaN(anchorDate.getTime())
+    ? Date.now()
+    : Date.UTC(anchorDate.getUTCFullYear(), anchorDate.getUTCMonth(), anchorDate.getUTCDate());
+  const denseDailyItems = Array.from({ length: windowDays }, (_, idx) => {
+    const dayDt = new Date(anchorUtcMs - (windowDays - 1 - idx) * 86_400_000);
+    const iso = dayDt.toISOString().slice(0, 10);
+    const label = dayDt.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      timeZone: "UTC",
+    });
+    return {
+      label,
+      fullLabel: iso,
+      value: dailyMap.get(iso) ?? 0,
+    };
+  });
+  const activeDaysCount = denseDailyItems.filter((d) => d.value > 0).length;
+  const peakDay = denseDailyItems.reduce(
+    (best, cur) => (cur.value > best.value ? cur : best),
+    { label: "—", fullLabel: "", value: 0 }
+  );
+  const hourItems = Array.from({ length: 24 }, (_, hr) => ({
+    label: `${String(hr).padStart(2, "0")}:00`,
+    value: Number(hourHist[hr] ?? 0),
+  }));
+  const peakHour = hourItems.reduce(
+    (best, cur) => (cur.value > best.value ? cur : best),
+    { label: "00:00", value: 0 }
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -523,18 +560,20 @@ export default function WalletDetailPage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <BarSeriesCard
-              title="Daily Activity (Window)"
-              items={dailySeries.slice(-21).map((d) => ({
-                label: String(d?.date || "").slice(5),
-                value: Number(d?.tx_count ?? 0),
-              }))}
+              title={`Daily Activity (${windowDays} Days)`}
+              subtitle={`${activeDaysCount} of ${windowDays} days active${
+                peakDay.value > 0 ? ` · Peak: ${peakDay.label} (${peakDay.value} txs)` : ""
+              }`}
+              items={denseDailyItems}
             />
             <BarSeriesCard
               title="Hour-of-Day Distribution (UTC)"
-              items={hourHist.map((cnt, hr) => ({
-                label: String(hr).padStart(2, "0"),
-                value: Number(cnt ?? 0),
-              }))}
+              subtitle={
+                peakHour.value > 0
+                  ? `24h UTC clock · Peak: ${peakHour.label} UTC (${peakHour.value} txs)`
+                  : "24h UTC clock"
+              }
+              items={hourItems}
             />
           </div>
 
@@ -559,6 +598,52 @@ export default function WalletDetailPage() {
                 ))}
               </div>
             )}
+          </div>
+
+          <div className="glass-panel rounded-2xl p-5 space-y-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#00ff88]">
+              Overview Metrics &amp; Charts Guide
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-[11px] leading-relaxed">
+              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-1">
+                <div className="font-mono font-semibold text-white">
+                  Total Transactions vs. Movements
+                </div>
+                <p className="text-sg-muted">
+                  Total Transactions counts distinct Ethereum transaction hashes. Movements In / Out
+                  counts individual native ETH, internal contract, and ERC-20 token transfers
+                  (one transaction can produce multiple movements).
+                </p>
+              </div>
+              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-1">
+                <div className="font-mono font-semibold text-white">ETH Inflow / Outflow</div>
+                <p className="text-sg-muted">
+                  Sum of native ETH received vs. sent across the selected {windowDays}-day window.
+                  ERC-20 token transfers are tracked separately in movements and findings.
+                </p>
+              </div>
+              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-1">
+                <div className="font-mono font-semibold text-white">
+                  Unique Counterparties &amp; Burstiness (CV)
+                </div>
+                <p className="text-sg-muted">
+                  Unique Counterparties counts distinct addresses interacted with. Burstiness (CV)
+                  measures timing clustering: &lt; 1.0 indicates steady activity, while &gt; 1.5
+                  indicates clustered rapid bursts (used in rule R-02).
+                </p>
+              </div>
+              <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-1 md:col-span-2 lg:col-span-3">
+                <div className="font-mono font-semibold text-white">
+                  Daily Activity ({windowDays} Bars) &amp; Hour-of-Day (UTC)
+                </div>
+                <p className="text-sg-muted">
+                  Daily Activity renders one column per calendar day across the full {windowDays}
+                  -day window (30, 90, or 180 bars). Blank spaces indicate 0 transactions on that
+                  day; hover any bar for the exact date and count. Hour-of-Day aggregates activity
+                  across 00:00–23:00 UTC to reveal automated 24/7 bots vs. human time-zone cycles.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -875,43 +960,57 @@ export default function WalletDetailPage() {
 
 function BarSeriesCard({
   title,
+  subtitle,
   items,
 }: {
   title: string;
-  items: { label: string; value: number }[];
+  subtitle?: string;
+  items: { label: string; fullLabel?: string; value: number }[];
 }) {
   const max = Math.max(1, ...items.map((i) => i.value));
-  const step = items.length > 10 ? Math.ceil(items.length / 7) : 1;
+  const dense = items.length >= 60;
+  const tickIndices =
+    items.length <= 8
+      ? items.map((_, i) => i)
+      : [
+          0,
+          Math.floor((items.length - 1) * 0.25),
+          Math.floor((items.length - 1) * 0.5),
+          Math.floor((items.length - 1) * 0.75),
+          items.length - 1,
+        ];
   return (
     <div className="glass-panel rounded-2xl p-5 space-y-3 min-w-0 overflow-hidden">
-      <div className="text-xs font-semibold uppercase tracking-wider text-sg-muted">{title}</div>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div className="text-xs font-semibold uppercase tracking-wider text-sg-muted">{title}</div>
+        {subtitle && <div className="text-[11px] font-mono text-white/60">{subtitle}</div>}
+      </div>
       {items.length === 0 ? (
         <div className="text-xs text-sg-muted">No activity in this window.</div>
       ) : (
-        <div className="w-full overflow-hidden">
-          <div className="flex items-end gap-1 h-28 pt-2 w-full">
-            {items.map((item, idx) => {
-              const showLabel =
-                items.length <= 10 ||
-                idx === 0 ||
-                idx === items.length - 1 ||
-                idx % step === 0;
-              return (
-                <div
-                  key={`${item.label}-${idx}`}
-                  className="flex-1 min-w-0 flex flex-col items-center justify-end h-full group"
-                  title={`${item.label}: ${item.value} txs`}
-                >
+        <div className="w-full space-y-1.5">
+          <div className={`flex items-end ${dense ? "gap-[1px]" : "gap-1"} h-28 pt-2 w-full border-b border-white/[0.08]`}>
+            {items.map((item, idx) => (
+              <div
+                key={`${item.fullLabel || item.label}-${idx}`}
+                className="flex-1 min-w-0 flex flex-col items-center justify-end h-full group"
+                title={`${item.fullLabel || item.label}: ${item.value} txs`}
+              >
+                {item.value > 0 ? (
                   <div
-                    className="w-full bg-[#00ff88]/70 group-hover:bg-[#00ff88] rounded-t transition-all"
-                    style={{ height: `${Math.max(4, Math.round((item.value / max) * 100))}%` }}
+                    className="w-full bg-[#00ff88]/75 group-hover:bg-[#00ff88] rounded-t transition-all"
+                    style={{ height: `${Math.max(6, Math.round((item.value / max) * 100))}%` }}
                   />
-                  <span className="mt-1.5 h-3.5 text-[9px] font-mono text-sg-muted whitespace-nowrap">
-                    {showLabel ? item.label : ""}
-                  </span>
-                </div>
-              );
-            })}
+                ) : (
+                  <div className="w-full h-0" />
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="flex items-center justify-between text-[10px] font-mono text-sg-muted">
+            {tickIndices.map((ti) => (
+              <span key={ti}>{items[ti]?.label}</span>
+            ))}
           </div>
         </div>
       )}
