@@ -45,7 +45,7 @@ class Settings(BaseSettings):
 
     api_keys_hashed: str = ""
     rate_limit_per_minute: int = 60
-    ingest_requests_per_key_per_day: int = 5
+    ingest_requests_per_key_per_day: int = 100
     cors_origins: str = "http://localhost:3000"
 
     enable_chat: bool = True
