@@ -160,7 +160,64 @@ def _check_mcp(client: httpx.Client) -> bool:
         )
         if not ok4:
             print(f"       body: {json.dumps(d4)[:300]}")
-        return ok1 and ok2 and ok3 and ok4
+        # 5-10. Full frontend-parity & security checks over live MCP
+        extra_ok = True
+        extra_calls = [
+            ("list_watchlist_wallets", {}),
+            ("get_data_quality_checks", {}),
+            ("get_ruleset_and_rules", {}),
+            ("get_wallet_transactions", {"address": VITALIK, "limit": 5}),
+            (
+                "get_common_counterparties",
+                {"address_a": VITALIK, "address_b": ROUTER, "window_days": 90},
+            ),
+            (
+                "request_wallet_ingestion",
+                {"address": VITALIK, "days": 90, "wait_seconds": 8},
+            ),
+        ]
+        for idx, (tname, targs) in enumerate(extra_calls, start=5):
+            rx = client.post(
+                MCP_URL,
+                json={
+                    "jsonrpc": "2.0",
+                    "id": idx,
+                    "method": "tools/call",
+                    "params": {"name": tname, "arguments": targs},
+                },
+                headers=headers,
+                timeout=35.0,
+            )
+            dx = _parse_mcp_response(rx)
+            okx = rx.status_code == 200 and "result" in dx and not dx["result"].get("isError")
+            print(f"[{'PASS' if okx else 'FAIL'}] MCP tools/call({tname}) -> {rx.status_code}")
+            if not okx:
+                print(f"       body: {json.dumps(dx)[:300]}")
+                extra_ok = False
+
+        # 11. Security check: path traversal blocked at MCP layer
+        rsec = client.post(
+            MCP_URL,
+            json={
+                "jsonrpc": "2.0",
+                "id": 99,
+                "method": "tools/call",
+                "params": {
+                    "name": "get_wallet_profile",
+                    "arguments": {"address": "../../etc/passwd"},
+                },
+            },
+            headers=headers,
+            timeout=15.0,
+        )
+        dsec = _parse_mcp_response(rsec)
+        sec_text = json.dumps(dsec)
+        ok_sec = rsec.status_code == 200 and "INVALID_ADDRESS" in sec_text
+        print(f"[{'PASS' if ok_sec else 'FAIL'}] MCP security(path traversal blocked)")
+        if not ok_sec:
+            print(f"       body: {sec_text[:300]}")
+
+        return ok1 and ok2 and ok3 and ok4 and extra_ok and ok_sec
     except Exception as exc:
         print(f"[FAIL] MCP check -> EXCEPTION: {exc}")
         return False
