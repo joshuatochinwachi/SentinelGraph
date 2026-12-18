@@ -64,16 +64,39 @@ export function WatchlistGlossary() {
       </button>
 
       {open && (
-        <div className="px-4 sm:px-5 pb-4 pt-2 border-t border-white/[0.08] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          {GLOSSARY_ITEMS.map((item) => (
-            <div
-              key={item.term}
-              className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-1"
-            >
-              <div className="text-xs font-mono font-semibold text-[#00ff88]">{item.term}</div>
-              <p className="text-[11px] text-sg-muted leading-relaxed">{item.meaning}</p>
+        <div className="px-4 sm:px-5 pb-4 pt-3 border-t border-white/[0.08] space-y-3">
+          <div className="p-3.5 rounded-xl bg-[#00ff88]/[0.05] border border-[#00ff88]/25 space-y-1.5">
+            <div className="text-xs font-mono font-semibold text-[#00ff88]">
+              Evaluation Window: Rolling Last 90 Days (Finalized Blocks)
             </div>
-          ))}
+            <p className="text-[11px] sm:text-xs text-white/80 leading-relaxed">
+              Every score, review priority, and movement count in this watchlist table is computed
+              over a <span className="text-white font-medium">rolling 90-day window</span>{" "}
+              anchored to the latest finalized Ethereum block (with a 12-block finality safety
+              buffer to avoid reorgs). Using 90 days keeps behavioral risk focused on recent
+              activity (bursts, novel counterparties, rapid pass-through, and sanctions
+              exposure) rather than years-old history. If a wallet has fewer than 5 movements in
+              the last 90 days — even if it was active years ago — it is marked{" "}
+              <span className="text-white font-medium">Limited Activity (N/A)</span> instead of a
+              guessed score. Click <span className="text-[#00ff88] font-medium">Open →</span> on
+              any wallet to switch between <span className="text-white font-medium">7d</span>,{" "}
+              <span className="text-white font-medium">30d</span>, and{" "}
+              <span className="text-white font-medium">90d</span> windows and inspect full
+              evidence.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {GLOSSARY_ITEMS.map((item) => (
+              <div
+                key={item.term}
+                className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-1"
+              >
+                <div className="text-xs font-mono font-semibold text-[#00ff88]">{item.term}</div>
+                <p className="text-[11px] text-sg-muted leading-relaxed">{item.meaning}</p>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>

@@ -112,9 +112,14 @@ export default function DashboardPage() {
       {/* Hero Header */}
       <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00ff88]/10 border border-[#00ff88]/25 text-[#00ff88] text-[11px] font-mono">
-            <Sparkles className="w-3 h-3" />
-            REAL ON-CHAIN EVIDENCE · ZERO FABRICATED DATA
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00ff88]/10 border border-[#00ff88]/25 text-[#00ff88] text-[11px] font-mono">
+              <Sparkles className="w-3 h-3" />
+              REAL ON-CHAIN EVIDENCE · ZERO FABRICATED DATA
+            </div>
+            <div className="inline-flex items-center px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.12] text-white/75 text-[11px] font-mono">
+              WINDOW: LAST 90 DAYS
+            </div>
           </div>
           <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
             Watchlist &amp; Coverage
