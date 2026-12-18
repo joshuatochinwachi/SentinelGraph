@@ -28,6 +28,7 @@ const SECTIONS = [
   { id: "how-it-works", label: "How It Works", icon: Layers },
   { id: "dashboard", label: "Dashboard & Wallet Guide", icon: BarChart2 },
   { id: "metrics", label: "Every Metric Explained", icon: TrendingUp },
+  { id: "terminology", label: "Key Terminology (OFAC, EOA)", icon: BookOpen },
   { id: "rules", label: "Risk Rules (R-01 to R-08)", icon: ShieldCheck },
   { id: "mcp", label: "Connect & Use MCP", icon: Bot },
   { id: "ai-intel", label: "Grounded AI Investigator", icon: Cpu },
@@ -375,6 +376,52 @@ export default function DocsPage() {
                 description="Coefficient of variation of inter-transaction intervals. Higher values indicate clustered bursts of rapid transactions."
                 detail="Used alongside minimum transaction thresholds in rule R-02 to distinguish sustained automation from isolated transfers."
               />
+            </div>
+          </section>
+
+          <section id="terminology" className="glass-panel rounded-2xl p-6 space-y-4">
+            <h2 className="text-xl font-semibold text-white">
+              Key Blockchain &amp; Compliance Terminology
+            </h2>
+            <p className="text-xs text-sg-muted leading-relaxed">
+              Clear definitions of the domain terms used across the Watchlist, Wallet Reports, and
+              Risk Engine.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {[
+                {
+                  term: "OFAC & Sanctioned Addresses",
+                  body: "OFAC (Office of Foreign Assets Control) is a U.S. Treasury agency that publishes the official SDN (Specially Designated Nationals) sanctions list, which includes specific Ethereum addresses tied to sanctioned entities or mixers. SentinelGraph automatically ingests this official XML feed so rule R-04 can flag direct interactions.",
+                },
+                {
+                  term: "EOA vs. Contract",
+                  body: "An EOA (Externally Owned Account) is a standard user wallet controlled by a private key (such as MetaMask). A Contract is autonomous smart-contract code deployed on Ethereum (such as a DEX router, token contract, or multi-sig).",
+                },
+                {
+                  term: "Control Wallets (Calibration Benchmarks)",
+                  body: "Known, benign public addresses (such as Vitalik Buterin's public address 0xd8da...6045) included in the benchmark watchlist to verify that active, legitimate wallets receive low scores rather than false-positive high-risk alerts.",
+                },
+                {
+                  term: "HIGH_VOLUME_ENTITY (Infrastructure)",
+                  body: "Major public protocols and routers (such as Uniswap or Lido) used by thousands of unrelated users. SentinelGraph tags them so they are intentionally capped (TRUNCATED) and excluded as bridge hubs during multi-hop graph analysis.",
+                },
+                {
+                  term: "OBSERVED vs. INFERRED Evidence",
+                  body: "OBSERVED marks direct, immutable facts on Ethereum (e.g., an exact tx_hash transfer or active OFAC SDN match). INFERRED marks multi-hop graph paths or connected clusters. Separating them prevents analysts from treating indirect proximity as direct proof.",
+                },
+                {
+                  term: "INSUFFICIENT_DATA (—)",
+                  body: "Displayed when a wallet has fewer than 10 movements in the selected window or is a capped infrastructure contract. SentinelGraph never fabricates or guesses a score when recent evidence is sparse.",
+                },
+              ].map((item) => (
+                <div
+                  key={item.term}
+                  className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-1.5"
+                >
+                  <div className="text-xs font-semibold text-[#00ff88]">{item.term}</div>
+                  <p className="text-xs text-white/80 leading-relaxed">{item.body}</p>
+                </div>
+              ))}
             </div>
           </section>
 

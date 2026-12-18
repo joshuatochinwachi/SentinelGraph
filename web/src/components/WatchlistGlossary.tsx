@@ -5,34 +5,34 @@ import { BookOpen, ChevronDown, ChevronUp } from "lucide-react";
 
 const GLOSSARY_ITEMS = [
   {
-    term: "Kind / Class",
+    term: "OFAC & Sanctioned Wallets",
     meaning:
-      "EOA (human/keyed wallet), CONTRACT (smart contract), or UNKNOWN (not yet probed / 0 recent txs). HIGH_VOLUME_ENTITY marks major DEX routers/protocols so they aren't misflagged.",
+      "Addresses listed on the U.S. Treasury OFAC SDN sanctions list. Included in the watchlist to test direct sanctions detection (R-04). Quiet sanctioned wallets show INSUFFICIENT_DATA if inactive in the 90d window.",
   },
   {
-    term: "Review Priority",
+    term: "EOA vs. Contract & Control Wallets",
     meaning:
-      "Neutral analyst priority band: LOW (0–19), MODERATE (20–44), ELEVATED (45–69), HIGH (70–100), or INSUFFICIENT_DATA when recent activity is too sparse or capped.",
+      "EOA = human private-key wallet; CONTRACT = smart-contract code; UNKNOWN = 0 recent txs / not yet probed. Public controls (e.g., 0xd8da...6045) verify benign active wallets score LOW without false positives.",
   },
   {
-    term: "Score (0–100 or —)",
+    term: "HIGH_VOLUME_ENTITY",
     meaning:
-      "Deterministic sum of triggered rules (R-01..R-08). A dash (—) means INSUFFICIENT_DATA — SentinelGraph never invents a score when a wallet had 0 recent movements.",
+      "Major public DeFi routers/protocols (Uniswap, Lido, etc.). Intentionally capped (TRUNCATED) and excluded as bridge hubs in multi-hop graph traversal so normal DeFi traffic does not trigger false risk.",
   },
   {
-    term: "Movements",
+    term: "Review Priority & Score (0–100 or —)",
     meaning:
-      "Normalized native ETH, internal, and ERC-20 token transfers observed for that wallet inside the current ingested block window.",
+      "Neutral analyst priority: LOW (0–19), MODERATE (20–44), ELEVATED (45–69), HIGH (70–100). A dash (—) means INSUFFICIENT_DATA — SentinelGraph never invents scores for sparse activity.",
   },
   {
-    term: "Coverage",
+    term: "Movements & Coverage",
     meaning:
-      "COMPLETE = full feed retrieved for the block window. TRUNCATED = intentionally capped at max records (used for huge infrastructure routers like Uniswap/Lido). PARTIAL = feed incomplete.",
+      "Normalized ETH, internal, and ERC-20 transfers in the window. COMPLETE = full feed fetched; TRUNCATED = intentionally capped for high-volume routers; PARTIAL = incomplete feed awaiting retry.",
   },
   {
-    term: "Last Scored & Auto-Refresh",
+    term: "Last Scored & 1h Auto-Refresh",
     meaning:
-      "Timestamp of the latest deterministic scoring run. The Railway backend automatically refreshes watchlist feeds, DQ checks, and scores every 6 hours.",
+      "Timestamp of the latest deterministic scoring run. The backend refreshes watchlist feeds, DQ checks, and scores automatically every 1 hour, and any new searched 0x address is ingested on demand.",
   },
 ];
 
