@@ -217,16 +217,46 @@ def get_wallet_counterparties_data(
     chain_id: int = 1,
     limit: int = 25,
 ) -> list[dict[str, Any]]:
-    """Return ranked counterparties from mart_counterparty_stats."""
+    """Return ranked counterparties from live marts.int_value_movements view."""
     rows = conn.execute(
         text(
             """
-            SELECT counterparty, counterparty_kind, total_movements, distinct_tx_count,
-                   inbound_count, outbound_count, total_value_native::text,
-                   total_value_usd_eq::text, first_seen, last_seen
-            FROM marts.mart_counterparty_stats
-            WHERE chain_id = :cid AND wallet = :addr
-            ORDER BY distinct_tx_count DESC, total_value_native DESC, counterparty ASC
+            WITH pairs AS (
+                SELECT
+                    CASE
+                        WHEN from_address = :addr THEN to_address
+                        ELSE from_address
+                    END AS counterparty,
+                    tx_hash,
+                    CASE WHEN to_address = :addr THEN 1 ELSE 0 END AS is_in,
+                    CASE WHEN from_address = :addr THEN 1 ELSE 0 END AS is_out,
+                    COALESCE(
+                        CASE WHEN asset_class = 'NATIVE' THEN amount_decimal ELSE 0 END,
+                        0
+                    ) AS val_native,
+                    COALESCE(usd_equiv, 0) AS val_usd,
+                    block_time
+                FROM marts.int_value_movements
+                WHERE chain_id = :cid
+                  AND (from_address = :addr OR to_address = :addr)
+                  AND from_address <> to_address
+            )
+            SELECT
+                p.counterparty,
+                COALESCE(a.address_kind, 'UNKNOWN') AS counterparty_kind,
+                COUNT(*) AS total_movements,
+                COUNT(DISTINCT p.tx_hash) AS distinct_tx_count,
+                SUM(p.is_in) AS inbound_count,
+                SUM(p.is_out) AS outbound_count,
+                SUM(p.val_native)::text AS total_value_native,
+                SUM(p.val_usd)::text AS total_value_usd_eq,
+                MIN(p.block_time) AS first_seen,
+                MAX(p.block_time) AS last_seen
+            FROM pairs p
+            LEFT JOIN core.addresses a
+              ON a.chain_id = :cid AND a.address = p.counterparty
+            GROUP BY p.counterparty, a.address_kind
+            ORDER BY distinct_tx_count DESC, SUM(p.val_native) DESC, p.counterparty ASC
             LIMIT :lim
             """
         ),

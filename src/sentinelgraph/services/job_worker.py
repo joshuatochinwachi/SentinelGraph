@@ -45,6 +45,8 @@ def process_next_queued_job(conn: Connection, settings: Settings) -> dict[str, A
     job_type = str(row[1])
     chain_id = int(row[2] or settings.default_chain_id)
     address = str(row[3] or "").lower()
+    raw_params = row[4] if isinstance(row[4], dict) else {}
+    days = int(raw_params.get("days", 180) or 180)
 
     conn.execute(
         text("UPDATE ops.jobs SET status = 'RUNNING', started_at = now() WHERE job_id = :jid"),
@@ -61,7 +63,7 @@ def process_next_queued_job(conn: Connection, settings: Settings) -> dict[str, A
             ) as client:
                 latest = client.fetch_latest_block(chain_id)
                 safe_to = compute_safe_to_block(latest, settings.finality_buffer_blocks)
-                from_blk = max(0, safe_to - 100000)
+                from_blk = 0 if days >= 365 else max(0, safe_to - (days * 7200))
                 run_id = start_ingestion_run(conn, "WALLET_INGEST", {"job_id": job_id})
                 stats = {}
                 for rtype in ("TX", "INTERNAL", "TOKEN_TRANSFER"):
@@ -93,6 +95,7 @@ def process_next_queued_job(conn: Connection, settings: Settings) -> dict[str, A
                 address=address,
                 ruleset_path=Path(settings.ruleset_path),
                 chain_id=chain_id,
+                window_days=min(365, max(90, days)),
             )
             conn.execute(
                 text(

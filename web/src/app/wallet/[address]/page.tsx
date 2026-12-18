@@ -128,7 +128,7 @@ export default function WalletDetailPage() {
     setIngesting(true);
     setError(null);
     try {
-      const res = await api.requestIngestion(address, 180);
+      const res = await api.requestIngestion(address, 365);
       setJob(res.data);
       const jobId = res.data.job_id;
       const timer = setInterval(async () => {
@@ -194,7 +194,7 @@ export default function WalletDetailPage() {
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#00ff88] text-[#050505] text-xs font-semibold hover:bg-[#00e077] disabled:opacity-50 min-h-[40px]"
             >
               {ingesting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
-              {ingesting ? "Ingesting..." : "Request Ingestion (180d)"}
+              {ingesting ? "Ingesting..." : "Request Ingestion (Full History)"}
             </button>
           </div>
           <p className="text-xs text-sg-muted leading-relaxed">
@@ -485,9 +485,9 @@ export default function WalletDetailPage() {
                         <td className="py-2.5">
                           <AddressChip address={cp.counterparty} linkToWallet />
                         </td>
-                        <td className="py-2.5 text-right font-mono">{cp.tx_count}</td>
+                        <td className="py-2.5 text-right font-mono">{cp.distinct_tx_count}</td>
                         <td className="py-2.5 text-right font-mono text-sg-muted">
-                          {cp.in_count} / {cp.out_count}
+                          {cp.inbound_count} / {cp.outbound_count}
                         </td>
                       </tr>
                     ))}

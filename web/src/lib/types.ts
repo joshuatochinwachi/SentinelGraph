@@ -171,12 +171,13 @@ export interface TransactionItem {
 
 export interface CounterpartyItem {
   counterparty: string;
-  tx_count: number;
-  in_count: number;
-  out_count: number;
-  total_value_eth?: string | number;
-  labels?: string[];
-  is_hub?: boolean;
+  kind?: string;
+  total_movements?: number;
+  distinct_tx_count: number;
+  inbound_count: number;
+  outbound_count: number;
+  total_value_native?: string;
+  total_value_usd_eq?: string;
 }
 
 export interface CommonCounterpartiesData {
