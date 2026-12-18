@@ -141,10 +141,13 @@ export interface GraphEdge {
 }
 
 export interface ConnectedGroup {
-  group_id: string;
-  element_kind: string;
-  members: string[];
-  reason: string;
+  group_id: string | number;
+  evidence_kind?: string;
+  element_kind?: string;
+  addresses?: string[];
+  members?: string[];
+  description?: string;
+  reason?: string;
 }
 
 export interface RelationshipsData {

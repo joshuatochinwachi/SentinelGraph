@@ -553,19 +553,24 @@ export default function WalletDetailPage() {
                     </span>
                     <EvidenceKindChip kind="INFERRED" />
                   </div>
-                  {rels?.connected_groups?.map((g) => (
-                    <div
-                      key={g.group_id}
-                      className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs space-y-1.5"
-                    >
-                      <div className="font-mono text-[#C49BFF]">{g.reason}</div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {g.members.slice(0, 6).map((mAddr) => (
-                          <AddressChip key={mAddr} address={mAddr} linkToWallet />
-                        ))}
+                  {rels?.connected_groups?.map((g) => {
+                    const groupAddrs = g.addresses || g.members || [];
+                    const groupDesc =
+                      g.description || g.reason || "Wallets connected by observed transfers";
+                    return (
+                      <div
+                        key={String(g.group_id)}
+                        className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs space-y-1.5"
+                      >
+                        <div className="font-mono text-[#C49BFF]">{groupDesc}</div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {groupAddrs.slice(0, 6).map((mAddr) => (
+                            <AddressChip key={mAddr} address={mAddr} linkToWallet />
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -667,28 +672,38 @@ function BarSeriesCard({
   items: { label: string; value: number }[];
 }) {
   const max = Math.max(1, ...items.map((i) => i.value));
+  const step = items.length > 10 ? Math.ceil(items.length / 7) : 1;
   return (
-    <div className="glass-panel rounded-2xl p-5 space-y-3">
+    <div className="glass-panel rounded-2xl p-5 space-y-3 min-w-0 overflow-hidden">
       <div className="text-xs font-semibold uppercase tracking-wider text-sg-muted">{title}</div>
       {items.length === 0 ? (
         <div className="text-xs text-sg-muted">No activity in this window.</div>
       ) : (
-        <div className="flex items-end gap-1 h-28 pt-2">
-          {items.map((item) => (
-            <div
-              key={item.label}
-              className="flex-1 flex flex-col items-center justify-end h-full group"
-              title={`${item.label}: ${item.value} txs`}
-            >
-              <div
-                className="w-full bg-[#00ff88]/70 group-hover:bg-[#00ff88] rounded-t transition-all"
-                style={{ height: `${Math.max(4, Math.round((item.value / max) * 100))}%` }}
-              />
-              <span className="mt-1 text-[9px] font-mono text-sg-muted truncate max-w-full">
-                {item.label}
-              </span>
-            </div>
-          ))}
+        <div className="w-full overflow-hidden">
+          <div className="flex items-end gap-1 h-28 pt-2 w-full">
+            {items.map((item, idx) => {
+              const showLabel =
+                items.length <= 10 ||
+                idx === 0 ||
+                idx === items.length - 1 ||
+                idx % step === 0;
+              return (
+                <div
+                  key={`${item.label}-${idx}`}
+                  className="flex-1 min-w-0 flex flex-col items-center justify-end h-full group"
+                  title={`${item.label}: ${item.value} txs`}
+                >
+                  <div
+                    className="w-full bg-[#00ff88]/70 group-hover:bg-[#00ff88] rounded-t transition-all"
+                    style={{ height: `${Math.max(4, Math.round((item.value / max) * 100))}%` }}
+                  />
+                  <span className="mt-1.5 h-3.5 text-[9px] font-mono text-sg-muted whitespace-nowrap">
+                    {showLabel ? item.label : ""}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>
