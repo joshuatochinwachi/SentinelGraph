@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Activity,
   ArrowRight,
   Bot,
   CheckCircle2,
@@ -17,7 +16,6 @@ import {
   Lock,
   Search,
   ShieldCheck,
-  Sparkles,
   Terminal,
   Users,
   Zap,
@@ -26,6 +24,7 @@ import { api } from "@/lib/api";
 import type { SystemStatus } from "@/lib/types";
 import { SentinelLogo } from "@/components/ui";
 import { Reveal } from "@/components/MotionPrimitives";
+import { LandingLiveDemos } from "@/components/LandingLiveDemos";
 
 const SHOWCASE_MODES = [
   {
@@ -91,116 +90,41 @@ export default function LandingPage() {
 
   return (
     <div className="space-y-16 sm:space-y-24 pb-10">
-      {/* ── 1. CINEMATIC HERO ────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden rounded-3xl glass-panel px-5 py-10 sm:px-10 sm:py-16 lg:px-14 lg:py-20">
-        {/* Animated Radar & On-Chain Graph SVG Backdrop */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-45">
-          <svg
-            viewBox="0 0 1200 620"
-            className="w-full h-full object-cover"
-            fill="none"
-            aria-hidden="true"
-          >
-            <defs>
-              <radialGradient id="heroGlow" cx="50%" cy="45%" r="55%">
-                <stop offset="0%" stopColor="#00ff88" stopOpacity="0.18" />
-                <stop offset="100%" stopColor="#050505" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <rect width="1200" height="620" fill="url(#heroGlow)" />
-            {/* Animated Orbital Rings */}
-            <motion.circle
-              cx="600"
-              cy="310"
-              r="180"
-              stroke="#00ff88"
-              strokeOpacity="0.12"
-              strokeDasharray="6 10"
-              animate={{ rotate: 360 }}
-              transition={{ duration: 48, repeat: Infinity, ease: "linear" }}
-              style={{ transformOrigin: "600px 310px" }}
-            />
-            <motion.circle
-              cx="600"
-              cy="310"
-              r="300"
-              stroke="#00ff88"
-              strokeOpacity="0.08"
-              strokeDasharray="4 14"
-              animate={{ rotate: -360 }}
-              transition={{ duration: 72, repeat: Infinity, ease: "linear" }}
-              style={{ transformOrigin: "600px 310px" }}
-            />
-            {/* Animated Graph Edges */}
-            {[
-              "M 140 160 Q 370 110 600 310",
-              "M 1060 170 Q 820 120 600 310",
-              "M 190 480 Q 410 420 600 310",
-              "M 1020 490 Q 800 410 600 310",
-            ].map((d, i) => (
-              <motion.path
-                key={i}
-                d={d}
-                stroke="#00ff88"
-                strokeWidth="1.5"
-                strokeOpacity="0.28"
-                strokeDasharray="8 8"
-                animate={{ strokeDashoffset: [0, -32] }}
-                transition={{ duration: 3 + i * 0.4, repeat: Infinity, ease: "linear" }}
-              />
-            ))}
-            {/* Pulsing Network Nodes */}
-            {[
-              { cx: 140, cy: 160 },
-              { cx: 1060, cy: 170 },
-              { cx: 190, cy: 480 },
-              { cx: 1020, cy: 490 },
-            ].map((n, i) => (
-              <motion.circle
-                key={i}
-                cx={n.cx}
-                cy={n.cy}
-                r="6"
-                fill="#00ff88"
-                animate={{ scale: [1, 1.45, 1], opacity: [0.45, 0.95, 0.45] }}
-                transition={{ duration: 2.6, delay: i * 0.5, repeat: Infinity }}
-              />
-            ))}
-          </svg>
-        </div>
+      {/* ── 1. OPEN EDITORIAL HERO (NO BOXED CARD) ───────────────────────────── */}
+      <section className="relative pt-4 sm:pt-8 pb-4">
+        {/* Subtle Engineering Dot-Matrix & Radial Emerald Wash */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-12 inset-x-0 h-[440px] opacity-35"
+          style={{
+            backgroundImage:
+              "radial-gradient(rgba(0,255,136,0.22) 1px, transparent 1px), radial-gradient(ellipse 65% 55% at 50% 0%, rgba(0,255,136,0.12), transparent)",
+            backgroundSize: "24px 24px, 100% 100%",
+            maskImage: "linear-gradient(to bottom, black 55%, transparent 100%)",
+            WebkitMaskImage: "linear-gradient(to bottom, black 55%, transparent 100%)",
+          }}
+        />
 
         <div className="relative z-10 max-w-4xl mx-auto text-center space-y-6">
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.45 }}
             className="flex flex-col items-center gap-3"
           >
-            <motion.div
-              animate={{
-                boxShadow: [
-                  "0 0 20px rgba(0,255,136,0.22)",
-                  "0 0 42px rgba(0,255,136,0.45)",
-                  "0 0 20px rgba(0,255,136,0.22)",
-                ],
-              }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-              className="rounded-2xl p-1"
-            >
-              <SentinelLogo className="w-14 h-14 sm:w-16 sm:h-16" />
-            </motion.div>
-
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#00ff88]/10 border border-[#00ff88]/30 text-[#00ff88] text-[11px] font-mono">
-              <Sparkles className="w-3.5 h-3.5" />
-              REAL ETHEREUM MAINNET INTELLIGENCE · ZERO FABRICATED DATA
+            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.1] text-[11px] font-mono text-white/85">
+              <SentinelLogo className="w-4 h-4" />
+              <span className="text-[#00ff88]">ETH MAINNET</span>
+              <span className="text-white/30">·</span>
+              <span>REAL ON-CHAIN EVIDENCE · ZERO FABRICATED DATA</span>
             </div>
           </motion.div>
 
           <motion.h1
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.08 }}
-            className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.1]"
+            transition={{ duration: 0.5, delay: 0.06 }}
+            className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.08]"
           >
             See the{" "}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00ff88] via-[#7bffbe] to-[#00c96b]">
@@ -210,10 +134,10 @@ export default function LandingPage() {
           </motion.h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.16 }}
-            className="text-sm sm:text-base text-white/75 max-w-2xl mx-auto leading-relaxed"
+            transition={{ duration: 0.5, delay: 0.12 }}
+            className="text-sm sm:text-base text-white/70 max-w-2xl mx-auto leading-relaxed"
           >
             SentinelGraph turns confusing Ethereum blockchain transfers and U.S. Treasury sanctions
             lists into clear, verifiable risk scores, plain-English explanations, and clickable
@@ -221,12 +145,12 @@ export default function LandingPage() {
             alike.
           </motion.p>
 
-          {/* Instant Hero Search + Primary CTAs */}
+          {/* Instant Hero Search */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.24 }}
-            className="max-w-2xl mx-auto space-y-4 pt-2"
+            transition={{ duration: 0.5, delay: 0.18 }}
+            className="max-w-2xl mx-auto pt-1"
           >
             <form onSubmit={onInspectSubmit} className="flex flex-col sm:flex-row gap-2.5">
               <div className="relative flex-1">
@@ -236,12 +160,12 @@ export default function LandingPage() {
                   value={addressInput}
                   onChange={(e) => setAddressInput(e.target.value)}
                   placeholder="Paste any 0x... Ethereum wallet or contract address"
-                  className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-[#050806]/90 border border-white/15 text-xs sm:text-sm font-mono text-white placeholder:text-white/40 focus:outline-none focus:border-[#00ff88]/60 transition-colors"
+                  className="w-full pl-11 pr-4 py-3.5 rounded-xl bg-[#070b09]/95 border border-white/15 text-xs sm:text-sm font-mono text-white placeholder:text-white/40 focus:outline-none focus:border-[#00ff88]/60 transition-colors"
                 />
               </div>
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#00ff88] text-[#050505] text-xs sm:text-sm font-semibold hover:bg-[#00e077] transition-all shadow-[0_0_26px_rgba(0,255,136,0.3)] shrink-0"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#00ff88] text-[#050505] text-xs sm:text-sm font-semibold hover:bg-[#00e077] transition-all shadow-[0_0_26px_rgba(0,255,136,0.28)] shrink-0"
               >
                 {/^0x[a-fA-F0-9]{40}$/.test(addressInput.trim())
                   ? "Inspect Address"
@@ -249,48 +173,24 @@ export default function LandingPage() {
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
-
-            <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs">
-              <Link
-                href="/watchlist"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-panel glass-panel-hover text-white font-medium"
-              >
-                <Activity className="w-3.5 h-3.5 text-[#00ff88]" />
-                Open Watchlist &amp; Coverage
-              </Link>
-              <Link
-                href="/investigate"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-panel glass-panel-hover text-white font-medium"
-              >
-                <Bot className="w-3.5 h-3.5 text-[#00ff88]" />
-                Ask Investigator AI
-              </Link>
-              <Link
-                href="/docs#mcp"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl glass-panel glass-panel-hover text-[#00ff88] font-medium"
-              >
-                <Terminal className="w-3.5 h-3.5" />
-                Connect Claude / MCP
-              </Link>
-            </div>
           </motion.div>
 
           {/* Live Production Telemetry Strip */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.35 }}
-            className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4 border-t border-white/[0.08] text-left"
+            transition={{ duration: 0.55, delay: 0.24 }}
+            className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2 text-left"
           >
             {[
               {
                 label: "Covered Wallets",
-                val: status?.watched_or_covered_wallets ?? "16+",
+                val: status?.watched_or_covered_wallets ?? "24+",
                 sub: "Baseline + live searches",
               },
               {
                 label: "Indexed Movements",
-                val: status?.core_transactions ? status.core_transactions.toLocaleString() : "14,000+",
+                val: status?.core_transactions ? status.core_transactions.toLocaleString() : "25,000+",
                 sub: "ETH, internal & ERC-20",
               },
               {
@@ -306,7 +206,7 @@ export default function LandingPage() {
             ].map((item) => (
               <div
                 key={item.label}
-                className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07]"
+                className="p-3 rounded-xl glass-panel"
               >
                 <div className="text-[10px] font-mono uppercase tracking-wider text-sg-muted">
                   {item.label}
@@ -316,6 +216,11 @@ export default function LandingPage() {
               </div>
             ))}
           </motion.div>
+        </div>
+
+        {/* 3 Separate Live Animated Mini-Screens */}
+        <div className="relative z-10 mt-8">
+          <LandingLiveDemos />
         </div>
       </section>
 
