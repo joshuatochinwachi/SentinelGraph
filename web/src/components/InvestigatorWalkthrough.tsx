@@ -98,7 +98,7 @@ const DEMO_SCRIPT: DemoStep[] = [
     id: "a3",
     role: "assistant",
     text:
-      "SentinelGraph serves 11 tools, 8 resources, and 4 prompts over Streamable HTTP (MCP 2026-07-28):\n" +
+      "SentinelGraph serves 11 tools, 8 resources, and 4 prompts over Streamable HTTP:\n" +
       "https://sentinelgraph-mcp.joshuatochinwachi.online/mcp",
     grounding: "Grounded · MCP 2.3.0 live",
     delayMs: 1100,

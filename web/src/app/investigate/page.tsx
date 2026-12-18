@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { AlertTriangle, Loader2, Send, ShieldCheck, Wrench } from "lucide-react";
+import { motion } from "framer-motion";
+import { AlertTriangle, ArrowDown, Bot, Loader2, Send, ShieldCheck, Wrench } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api";
 import type { ChatResponse, ToolTraceItem, WatchlistWallet } from "@/lib/types";
 import { ErrorState, shortHex } from "@/components/ui";
@@ -122,7 +123,40 @@ export default function InvestigatePage() {
 
       <InvestigatorWalkthrough defaultExpanded={!hasWalletParam} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+      {/* Animated Pointer to Live AI Chatbot */}
+      <div className="flex justify-center">
+        <button
+          type="button"
+          onClick={() =>
+            document.getElementById("live-ai-chat")?.scrollIntoView({ behavior: "smooth" })
+          }
+          className="group inline-flex items-center gap-3 px-5 py-2.5 rounded-full bg-[#00ff88]/10 border border-[#00ff88]/35 hover:bg-[#00ff88]/15 hover:border-[#00ff88]/60 transition-all shadow-[0_0_24px_rgba(0,255,136,0.14)]"
+        >
+          <motion.span
+            animate={{ scale: [1, 1.15, 1] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+            className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#00ff88]/20 text-[#00ff88]"
+          >
+            <Bot className="w-3.5 h-3.5" />
+          </motion.span>
+          <span className="text-xs font-medium text-white">
+            Live Investigator AI Chatbot Below
+            <span className="hidden sm:inline text-white/65 font-normal">
+              {" "}
+              — ask any question or run a prompt
+            </span>
+          </span>
+          <motion.span
+            animate={{ y: [0, 5, 0] }}
+            transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
+            className="text-[#00ff88]"
+          >
+            <ArrowDown className="w-4 h-4" />
+          </motion.span>
+        </button>
+      </div>
+
+      <div id="live-ai-chat" className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
         {/* Left: Conversation */}
         <div className="lg:col-span-2 glass-panel rounded-2xl flex flex-col min-h-0 h-[540px] lg:h-[68vh]">
           <div
