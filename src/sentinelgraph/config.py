@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     ingest_history_days: int = 180
     max_records_per_wallet: int = 50000
     freshness_hours: int = 36
-    auto_refresh_hours: int = 6
+    auto_refresh_hours: int = 1
 
     ruleset_path: str = "config/ruleset.yaml"
     protocol_registry_path: str = "config/protocol_registry.yaml"

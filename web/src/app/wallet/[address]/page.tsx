@@ -47,6 +47,7 @@ export default function WalletDetailPage() {
 
   const [job, setJob] = useState<JobStatus | null>(null);
   const [ingesting, setIngesting] = useState(false);
+  const autoTriggeredRef = React.useRef<string | null>(null);
 
   const [depth, setDepth] = useState(2);
   const [rels, setRels] = useState<RelationshipsData | null>(null);
@@ -124,7 +125,7 @@ export default function WalletDetailPage() {
     }
   }, [tab, txDir, notIngested, loadTxs]);
 
-  const handleRequestIngestion = async () => {
+  const handleRequestIngestion = useCallback(async () => {
     setIngesting(true);
     setError(null);
     try {
@@ -146,12 +147,19 @@ export default function WalletDetailPage() {
           clearInterval(timer);
           setIngesting(false);
         }
-      }, 3000);
+      }, 1500);
     } catch (err) {
       setIngesting(false);
       setError(err instanceof ApiClientError ? err.message : "Failed to queue ingestion");
     }
-  };
+  }, [address, loadCore]);
+
+  useEffect(() => {
+    if (notIngested && address && autoTriggeredRef.current !== address && !ingesting) {
+      autoTriggeredRef.current = address;
+      handleRequestIngestion();
+    }
+  }, [notIngested, address, ingesting, handleRequestIngestion]);
 
   const handleCompare = async (e: React.FormEvent) => {
     e.preventDefault();

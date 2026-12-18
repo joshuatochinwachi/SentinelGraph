@@ -48,7 +48,7 @@ logger = get_logger("sentinelgraph.api")
 
 
 async def _auto_refresh_loop() -> None:
-    """Periodically refresh watchlist & DQ every auto_refresh_hours (non-test envs)."""
+    """Check every 5 min and refresh watchlist & DQ whenever >= 1h old."""
     while True:
         try:
             cfg = get_settings()
@@ -64,7 +64,7 @@ async def _auto_refresh_loop() -> None:
                 error_type=type(exc).__name__,
                 error=str(exc),
             )
-        await asyncio.sleep(max(1, settings_boot.auto_refresh_hours) * 3600)
+        await asyncio.sleep(300)
 
 
 @asynccontextmanager

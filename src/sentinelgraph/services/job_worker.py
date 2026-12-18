@@ -77,7 +77,7 @@ def process_next_queued_job(conn: Connection, settings: Settings) -> dict[str, A
                         target_to_block=safe_to,
                         chain_id=chain_id,
                         page_size=1000,
-                        max_records_per_wallet=settings.max_records_per_wallet,
+                        max_records_per_wallet=min(2000, settings.max_records_per_wallet),
                     )
                 normalize_normal_txs(
                     conn, chain_id=chain_id, watched_address=address, run_id=run_id
