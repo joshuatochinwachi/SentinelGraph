@@ -429,23 +429,38 @@ export default function WalletDetailPage() {
 
       {/* Scrollable Tabs */}
       <OnboardingGuide
-        storageKey="sg_guide_wallet_v1"
+        storageKey="sg_guide_wallet_v2"
         heading="Reading This Wallet Report"
         steps={[
           {
-            title: "OBSERVED vs INFERRED",
+            title: "OBSERVED vs INFERRED Evidence",
             detail:
-              "Direct transactions and OFAC SDN matches are tagged OBSERVED; multi-hop paths and connected groups are tagged INFERRED.",
+              "Direct on-chain transfers and U.S. Treasury OFAC SDN matches are tagged OBSERVED. Multi-hop paths and connected wallet clusters are tagged INFERRED so indirect links are never confused with direct proof.",
           },
           {
-            title: "Neutral Review Priority",
+            title: "Review Priority & Limited Activity",
             detail:
-              "Scores (0–100) indicate analyst review priority, not legal guilt. INSUFFICIENT_DATA means too few movements in the window.",
+              "Scores (0–100) indicate analyst review priority (Low, Moderate, Elevated, High), not legal guilt. Limited Activity (N/A) means fewer than 5 movements in the selected window — SentinelGraph never guesses.",
           },
           {
-            title: "Switch Time Windows",
+            title: "Switch Time Windows (30d / 90d / 180d)",
             detail:
-              "Toggle 30d / 90d / 180d above to compare short-term bursts against longer historical activity.",
+              "Toggle 30d, 90d, or 180d above to compare recent bursts against longer historical activity. The default 90d window matches the Watchlist & Coverage table.",
+          },
+          {
+            title: "Overview Metrics & Burstiness (CV)",
+            detail:
+              "Burstiness (CV) measures how tightly clustered transaction timing is (higher = rapid bursts). Daily Activity and Hour-of-Day (UTC) charts show when the address is active.",
+          },
+          {
+            title: "Relationships & Hub Exclusion",
+            detail:
+              "Inspect Top Counterparties, switch 1-hop vs 2-hop Observed Graph Edges, or compare shared counterparties. Major DeFi routers are excluded as bridge hubs to prevent false-positive links.",
+          },
+          {
+            title: "Findings & Etherscan Proof",
+            detail:
+              "Open Findings or Transactions to inspect triggered rules (R-01 to R-08), explicit rule limitations, and clickable Etherscan tx_hash receipts to verify every claim independently.",
           },
         ]}
       />
