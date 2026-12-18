@@ -217,12 +217,20 @@ export interface RuleEntry {
   enabled?: boolean;
 }
 
+export interface JobProgress {
+  percent?: number;
+  stage?: string;
+  label?: string;
+  records_fetched?: number;
+  [key: string]: unknown;
+}
+
 export interface JobStatus {
   job_id: string;
   job_type: string;
   status: string;
   address: string | null;
-  progress: Record<string, unknown> | null;
+  progress: JobProgress | null;
   error: string | null;
   created_at: string | null;
   finished_at: string | null;

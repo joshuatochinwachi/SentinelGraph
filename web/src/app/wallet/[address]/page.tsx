@@ -50,6 +50,9 @@ export default function WalletDetailPage() {
 
   const [job, setJob] = useState<JobStatus | null>(null);
   const [ingesting, setIngesting] = useState(false);
+  const [displayPct, setDisplayPct] = useState(0);
+  const [elapsedSec, setElapsedSec] = useState(0);
+  const ingestStartRef = React.useRef<number | null>(null);
   const autoTriggeredRef = React.useRef<string | null>(null);
 
   const [depth, setDepth] = useState(2);
@@ -131,6 +134,9 @@ export default function WalletDetailPage() {
   const handleRequestIngestion = useCallback(async () => {
     setIngesting(true);
     setError(null);
+    setDisplayPct(4);
+    setElapsedSec(0);
+    ingestStartRef.current = Date.now();
     try {
       const res = await api.requestIngestion(address, 365);
       setJob(res.data);
@@ -141,9 +147,12 @@ export default function WalletDetailPage() {
           setJob(j.data);
           if (["SUCCEEDED", "PARTIAL", "FAILED", "CANCELLED"].includes(j.data.status)) {
             clearInterval(timer);
-            setIngesting(false);
             if (j.data.status === "SUCCEEDED" || j.data.status === "PARTIAL") {
+              setDisplayPct(100);
+              setIngesting(false);
               loadCore();
+            } else {
+              setIngesting(false);
             }
           }
         } catch {
@@ -156,6 +165,45 @@ export default function WalletDetailPage() {
       setError(err instanceof ApiClientError ? err.message : "Failed to queue ingestion");
     }
   }, [address, loadCore]);
+
+  useEffect(() => {
+    if (!ingesting) return;
+    const backendPct =
+      typeof job?.progress?.percent === "number"
+        ? job.progress.percent
+        : job?.status === "RUNNING"
+        ? 8
+        : 4;
+    const ceiling =
+      backendPct < 20
+        ? 19
+        : backendPct < 40
+        ? 38
+        : backendPct < 60
+        ? 58
+        : backendPct < 75
+        ? 73
+        : backendPct < 86
+        ? 84
+        : backendPct < 93
+        ? 91
+        : 97;
+
+    setDisplayPct((prev) => Math.max(prev, backendPct));
+
+    const smoothTimer = setInterval(() => {
+      if (ingestStartRef.current) {
+        setElapsedSec(Math.floor((Date.now() - ingestStartRef.current) / 1000));
+      }
+      setDisplayPct((prev) => {
+        const floor = Math.max(prev, backendPct);
+        if (floor >= ceiling) return floor;
+        return Math.min(ceiling, Number((floor + 0.45).toFixed(1)));
+      });
+    }, 500);
+
+    return () => clearInterval(smoothTimer);
+  }, [ingesting, job]);
 
   useEffect(() => {
     if (notIngested && address && autoTriggeredRef.current !== address && !ingesting) {
@@ -213,9 +261,74 @@ export default function WalletDetailPage() {
             Ethereum mainnet history from Etherscan, normalize movements, and compute deterministic risk findings.
           </p>
           {job && (
-            <div className="bg-white/[0.04] border border-white/[0.08] rounded-xl p-3 text-xs font-mono">
-              Job {job.job_id}: <span className="text-[#00ff88]">{job.status}</span>
-              {job.error && <div className="text-[#FF6B63] mt-1">{job.error}</div>}
+            <div className="bg-white/[0.04] border border-white/[0.08] rounded-xl p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="font-mono text-white">
+                  {job.progress?.label ||
+                    (job.status === "QUEUED"
+                      ? "Queued — starting background worker..."
+                      : "Ingesting live Ethereum mainnet history...")}
+                </div>
+                <div className="font-mono font-semibold text-[#00ff88]">
+                  {Math.round(displayPct)}%
+                </div>
+              </div>
+
+              <div className="w-full h-2.5 rounded-full bg-white/[0.08] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-[#00c96b] to-[#00ff88] transition-all duration-500 ease-out shadow-[0_0_12px_rgba(0,255,136,0.45)]"
+                  style={{ width: `${Math.min(100, Math.max(4, displayPct))}%` }}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono">
+                {[
+                  { name: "1. Extract Feeds", min: 20, done: 75 },
+                  { name: "2. Transform", min: 75, done: 86 },
+                  { name: "3. Classify", min: 86, done: 93 },
+                  { name: "4. Risk Score", min: 93, done: 100 },
+                ].map((s) => {
+                  const isDone = displayPct >= s.done || job.status === "SUCCEEDED";
+                  const isActive = !isDone && displayPct >= s.min;
+                  return (
+                    <div
+                      key={s.name}
+                      className={`px-2.5 py-1.5 rounded-lg border text-center transition-colors ${
+                        isDone
+                          ? "bg-[#00ff88]/15 border-[#00ff88]/40 text-[#00ff88]"
+                          : isActive
+                          ? "bg-[#00ff88]/5 border-[#00ff88]/25 text-white animate-pulse"
+                          : "bg-white/[0.02] border-white/[0.07] text-white/40"
+                      }`}
+                    >
+                      {isDone ? `✓ ${s.name}` : s.name}
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-sg-muted">
+                <span>
+                  Elapsed: {elapsedSec}s
+                  {typeof job.progress?.records_fetched === "number" &&
+                    job.progress.records_fetched > 0 &&
+                    ` · ${job.progress.records_fetched.toLocaleString()} records fetched`}
+                </span>
+                <span>
+                  {job.status === "FAILED"
+                    ? "Ingestion failed"
+                    : displayPct >= 93
+                    ? "Est. remaining: a few seconds..."
+                    : displayPct >= 20 && elapsedSec >= 4
+                    ? `Est. remaining: ~${Math.max(
+                        5,
+                        Math.min(180, Math.round((elapsedSec / Math.max(10, displayPct)) * (100 - displayPct)))
+                      )}s`
+                    : "Typical time: ~20s – 2m depending on tx history"}
+                </span>
+              </div>
+
+              {job.error && <div className="text-xs font-mono text-[#FF6B63] mt-1">{job.error}</div>}
             </div>
           )}
           {error && <ErrorState message={error} />}

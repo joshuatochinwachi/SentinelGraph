@@ -676,13 +676,23 @@ def api_paths(
     return _envelope({"paths": paths}, total_count=len(paths))
 
 
+_LIVE_JOB_PROGRESS: dict[str, dict[str, Any]] = {}
+
+
 def _run_queued_jobs_bg() -> None:
     """Execute queued ingestion jobs in the background for Railway single-API deploys."""
     settings = get_settings()
     engine = create_db_engine(settings.database_url)
+    active_jid: str | None = None
+
+    def _on_progress(jid: str, payload: dict[str, Any]) -> None:
+        nonlocal active_jid
+        active_jid = jid
+        _LIVE_JOB_PROGRESS[jid] = payload
+
     try:
         with engine.begin() as conn:
-            result = process_next_queued_job(conn, settings)
+            result = process_next_queued_job(conn, settings, progress_cb=_on_progress)
         if result:
             logger.info(
                 "job.bg.done",
@@ -697,6 +707,9 @@ def _run_queued_jobs_bg() -> None:
             error=str(exc),
             exc_info=True,
         )
+    finally:
+        if active_jid is not None:
+            _LIVE_JOB_PROGRESS.pop(active_jid, None)
 
 
 @app.post(
@@ -756,13 +769,30 @@ def api_job_status(job_id: str) -> Any:
         ).fetchone()
     if row is None:
         return _error_response(404, code="NOT_FOUND", message=f"Job {job_id} not found.")
+    status_val = str(row[2])
+    progress_val = row[4]
+    if status_val in ("QUEUED", "RUNNING"):
+        live = _LIVE_JOB_PROGRESS.get(job_id)
+        if live is not None:
+            progress_val = live
+        elif not isinstance(progress_val, dict):
+            progress_val = {
+                "percent": 4 if status_val == "QUEUED" else 8,
+                "stage": status_val,
+                "label": (
+                    "Queued — starting ingestion worker..."
+                    if status_val == "QUEUED"
+                    else "Running ingestion pipeline..."
+                ),
+                "records_fetched": 0,
+            }
     return _envelope(
         {
             "job_id": str(row[0]),
             "job_type": str(row[1]),
-            "status": str(row[2]),
+            "status": status_val,
             "address": row[3],
-            "progress": row[4],
+            "progress": progress_val,
             "error": row[5],
             "created_at": row[6].isoformat() if row[6] else None,
             "finished_at": row[7].isoformat() if row[7] else None,
