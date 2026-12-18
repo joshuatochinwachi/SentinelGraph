@@ -7,37 +7,37 @@ const GLOSSARY_ITEMS = [
   {
     term: "OFAC & Sanctioned Wallets",
     meaning:
-      "Addresses listed on the U.S. Treasury OFAC SDN sanctions list. Included in the watchlist to test direct sanctions detection (R-04). Quiet sanctioned wallets show INSUFFICIENT_DATA if inactive in the 90d window.",
+      "Addresses listed on the U.S. Treasury OFAC SDN sanctions list. Included in the watchlist to verify direct sanctions detection (R-04). Quiet sanctioned wallets show Limited Activity if inactive in the 90-day window.",
   },
   {
-    term: "EOA vs. Contract & Control Wallets",
+    term: "Wallet Kind & Control Wallets",
     meaning:
-      "EOA = human private-key wallet; CONTRACT = smart-contract code; UNKNOWN = 0 recent txs / not yet probed. Public controls (e.g., 0xd8da...6045) verify benign active wallets score LOW without false positives.",
+      "EOA = personal private-key wallet; Smart Contract = deployed on-chain contract; Unclassified = 0 recent txs or not yet probed. Public controls (e.g., 0xd8da...6045) verify benign active wallets score Priority: Low without false positives.",
   },
   {
-    term: "HIGH_VOLUME_ENTITY",
+    term: "High-Volume Router",
     meaning:
-      "Major public DeFi routers/protocols (Uniswap, Lido, etc.). Intentionally capped (TRUNCATED) and excluded as bridge hubs in multi-hop graph traversal so normal DeFi traffic does not trigger false risk.",
+      "Major public DeFi routers and protocols (Uniswap, Lido, etc.). Intentionally capped (Truncated) and excluded as bridge hubs in multi-hop graph traversal so normal DeFi traffic does not trigger false risk.",
   },
   {
-    term: "Review Priority & Score (0–100 or —)",
+    term: "Review Priority & Score (0–100 or N/A)",
     meaning:
-      "Neutral analyst priority: LOW (0–19), MODERATE (20–44), ELEVATED (45–69), HIGH (70–100). A dash (—) means INSUFFICIENT_DATA — SentinelGraph never invents scores for sparse activity.",
+      "Neutral analyst priority: Low (0–19), Moderate (20–44), Elevated (45–69), High (70–100). N/A means Limited Activity — SentinelGraph never invents or guesses scores when activity is sparse.",
   },
   {
     term: "Movements & Coverage",
     meaning:
-      "Normalized ETH, internal, and ERC-20 transfers in the window. COMPLETE = full feed fetched; TRUNCATED = intentionally capped for high-volume routers; PARTIAL = incomplete feed awaiting retry.",
+      "Normalized ETH, internal, and ERC-20 transfers in the window. Complete = full feed fetched; Truncated = intentionally capped for high-volume routers; Partial = incomplete feed awaiting retry.",
   },
   {
     term: "Last Scored & 1h Auto-Refresh",
     meaning:
-      "Timestamp of the latest deterministic scoring run. The backend refreshes watchlist feeds, DQ checks, and scores automatically every 1 hour, and any new searched 0x address is ingested on demand.",
+      "UTC timestamp of the latest deterministic scoring run. The backend refreshes watchlist feeds, data-quality checks, and scores automatically every 1 hour, and any newly searched 0x address is ingested on demand.",
   },
 ];
 
 export function WatchlistGlossary() {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
 
   return (
     <div className="glass-panel rounded-2xl overflow-hidden">
