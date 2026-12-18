@@ -160,23 +160,38 @@ export default function DashboardPage() {
       </Reveal>
 
       <OnboardingGuide
-        storageKey="sg_guide_home_v1"
+        storageKey="sg_guide_home_v2"
         heading="Quick Start: How to Use SentinelGraph"
         steps={[
           {
-            title: "Search or Pick a Wallet",
+            title: "Search or Paste Any 0x Address",
             detail:
-              "Paste any 0x Ethereum address above or select a monitored wallet below. Unseen addresses can be ingested on demand.",
+              "Filter the table or paste any Ethereum wallet or smart-contract address above. Unseen addresses are automatically ingested from Ethereum mainnet and added to this shared watchlist.",
           },
           {
-            title: "Inspect Evidence & Graph",
+            title: "Read the 90-Day Score & Priority",
             detail:
-              "Open any wallet to view behavioral metrics, deterministic rule findings (R-01..R-08), Etherscan tx_hash links, and counterparties.",
+              "Scores (0–100) measure deterministic behavioral signals over the last 90 days. Quiet wallets (<5 recent moves) show Limited Activity (N/A) because SentinelGraph never guesses.",
           },
           {
-            title: "Ask AI or Connect MCP",
+            title: "Inspect Evidence & Transactions",
             detail:
-              "Use Investigate AI for grounded Q&A with live tool traces, or connect Claude/Cursor to our remote MCP server.",
+              "Click Open → on any row to view 7d/30d/90d activity charts, triggered rules (R-01 to R-08), and clickable Etherscan tx_hash receipts for independent verification.",
+          },
+          {
+            title: "Explore Counterparty Connections",
+            detail:
+              "Trace who a wallet transacts with and how addresses connect across hops. Major public DeFi routers are excluded as bridge hubs to prevent false-positive links.",
+          },
+          {
+            title: "Ask Investigate AI",
+            detail:
+              "Use the Investigate AI tab to ask questions in plain English. Watch live backend tool calls execute and verify every cited transaction hash with the Grounded badge.",
+          },
+          {
+            title: "Connect External AI via MCP",
+            detail:
+              "Plug Claude Desktop, Cursor, or any MCP-compatible assistant into our live MCP server so your AI reads real SentinelGraph evidence. See the Docs tab for setup.",
           },
         ]}
       />
@@ -201,7 +216,7 @@ export default function DashboardPage() {
           <MetricCard
             label="OFAC Label Snapshot"
             value={snapDate}
-            sub={`OFAC SDN (${snap?.record_count ?? 0} addresses)`}
+            sub={`Treasury publish date · ${snap?.record_count ?? 0} EVM addrs`}
           />
         </Reveal>
         <Reveal delay={0.2}>

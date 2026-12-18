@@ -299,7 +299,7 @@ export function DisclaimerBar() {
           </span>
         </div>
         <span className="font-mono text-[11px] text-white/40 shrink-0">
-          ETH MAINNET · MCP 2026-07-28
+          ETH MAINNET · MCP Streamable HTTP
         </span>
       </div>
     </footer>

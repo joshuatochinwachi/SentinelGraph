@@ -13,7 +13,9 @@ from sentinelgraph.config import Settings
 from sentinelgraph.db import create_db_engine
 from sentinelgraph.dq.checks import run_dq_checks
 from sentinelgraph.extract.etherscan import EtherscanClient
+from sentinelgraph.extract.ofac import download_ofac_xml, parse_ofac_xml
 from sentinelgraph.extract.planner import compute_safe_to_block, ingest_wallet_feed_resumable
+from sentinelgraph.load.ofac_loader import load_ofac_snapshot
 from sentinelgraph.load.raw_store import finish_ingestion_run, start_ingestion_run
 from sentinelgraph.logging_config import get_logger
 from sentinelgraph.services.risk_service import compute_and_store_r04_score
@@ -145,6 +147,15 @@ def refresh_watchlist_if_stale(
 
     with engine.begin() as conn:
         run_dq_checks(conn)
+
+    try:
+        xml_bytes = download_ofac_xml()
+        snap = parse_ofac_xml(xml_bytes)
+        with engine.begin() as conn:
+            ofac_res = load_ofac_snapshot(conn, snap)
+        logger.info("ofac.refresh.checked", **ofac_res)
+    except Exception as exc:
+        logger.warning("ofac.refresh.failed", error=str(exc))
 
     logger.info("watchlist.refresh.complete", refreshed=refreshed, safe_to_block=safe_to)
     return {"skipped": False, "refreshed": refreshed, "safe_to_block": safe_to}

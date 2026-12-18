@@ -298,7 +298,7 @@ export default function DocsPage() {
                 },
                 {
                   step: "04. REST, MCP & Grounded AI",
-                  body: "Intelligence is served to this Next.js UI, external AI clients via MCP (2026-07-28), and the built-in AI Investigator with grounding checks.",
+                  body: "Intelligence is served to this Next.js UI, external AI clients via MCP Streamable HTTP, and the built-in AI Investigator with grounding checks.",
                 },
               ].map((c) => (
                 <div
@@ -316,14 +316,21 @@ export default function DocsPage() {
             <h2 className="text-xl font-semibold text-white">Dashboard &amp; Wallet Guide</h2>
             <ul className="space-y-2.5 text-xs text-white/80 leading-relaxed list-disc pl-5">
               <li>
-                <strong>Watchlist (/):</strong> Browse monitored Ethereum addresses, filter by
-                review priority band, or paste any <code className="text-[#00ff88]">0x...</code>{" "}
-                address to inspect or queue on-demand ingestion.
+                <strong>Watchlist (/):</strong> Displays all covered Ethereum addresses from the
+                shared PostgreSQL database — starting with the 12-address curated benchmark baseline
+                (OFAC-sanctioned addresses, major DeFi routers, and benign public controls refreshed
+                every 1 hour) plus{" "}
+                <span className="text-white font-medium">
+                  any Ethereum EOA or smart-contract address searched and ingested by users
+                </span>
+                . Any newly ingested <code className="text-[#00ff88]">0x...</code> address is
+                persisted and scored over the rolling 90-day window and immediately appears in the
+                Watchlist table for all visitors.
               </li>
               <li>
-                <strong>Wallet Detail (/wallet/[address]):</strong> Switch between 30d, 90d, and
-                180d windows across Overview charts, Findings + Etherscan evidence links,
-                Relationships (counterparty overlap &amp; ego graph), and Transactions.
+                <strong>Wallet Detail (/wallet/[address]):</strong> Switch between 7d, 30d, and 90d
+                windows across Overview charts, Findings + Etherscan evidence links, Relationships
+                (counterparty overlap &amp; ego graph), and Transactions.
               </li>
               <li>
                 <strong>Investigate AI (/investigate):</strong> Ask questions in plain English,
@@ -343,24 +350,24 @@ export default function DocsPage() {
             <div className="space-y-2.5">
               <ExpandableMetric
                 label="Kind / Class"
-                abbr="EOA · CONTRACT · UNKNOWN"
-                example="CONTRACT · HIGH_VOLUME_ENTITY"
-                description="Identifies whether an address is an externally owned wallet (EOA), a smart contract, or UNKNOWN (0 recent transactions / not yet probed)."
-                detail="HIGH_VOLUME_ENTITY flags major DEX routers (like Uniswap or Lido) so they are excluded as bridge hubs in multi-hop graph scoring."
+                abbr="User Wallet · Smart Contract · Unclassified"
+                example="Smart Contract · High-Volume Router"
+                description="Identifies whether an address is a personal User Wallet (EOA), a Smart Contract, or Unclassified (0 recent transactions / not yet probed)."
+                detail="High-Volume Router flags major DEX routers (like Uniswap or Lido) so they are excluded as bridge hubs in multi-hop graph scoring."
               />
               <ExpandableMetric
                 label="Review Priority & Score"
                 abbr="0–100 · BAND"
-                example="Review priority: Low (4.50)"
-                description="Deterministic sum of triggered rules R-01..R-08: LOW (0–19), MODERATE (20–44), ELEVATED (45–69), HIGH (70–100)."
-                detail="A dash (—) with INSUFFICIENT_DATA means the wallet had too few movements in the ingested window. SentinelGraph never guesses a score."
+                example="Priority: Low (4.50)"
+                description="Deterministic sum of triggered rules R-01..R-08: Priority: Low (0–19), Priority: Moderate (20–44), Priority: Elevated (45–69), Priority: High (70–100)."
+                detail="N/A with Limited Activity means the wallet had fewer than 5 movements in the 90-day window. SentinelGraph never guesses a score."
               />
               <ExpandableMetric
                 label="Coverage Status"
-                abbr="COMPLETE · TRUNCATED · PARTIAL"
-                example="COMPLETE"
-                description="COMPLETE means all transactions in the block window were fetched. TRUNCATED means the feed was intentionally capped for high-volume infrastructure."
-                detail="PARTIAL indicates an incomplete feed or rate-limit interruption that will be retried on the next 6-hour refresh."
+                abbr="Complete · Capped · Partial · Pending"
+                example="Complete"
+                description="Complete means all transactions in the block window were fetched. Capped means the feed was intentionally bounded for high-volume infrastructure."
+                detail="Partial indicates an incomplete feed or rate-limit interruption that will be retried on the next 1-hour refresh; Pending means not yet ingested."
               />
               <ExpandableMetric
                 label="Evidence Kind"

@@ -69,14 +69,20 @@ export function OnboardingGuide({
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div
+        className={`grid grid-cols-1 md:grid-cols-2 ${
+          steps.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"
+        } gap-3`}
+      >
         {steps.map((s, idx) => (
           <div
             key={idx}
-            className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-1"
+            className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.07] space-y-1.5"
           >
             <div className="text-xs font-medium text-white">
-              <span className="font-mono text-[#00ff88] mr-1.5">0{idx + 1}.</span>
+              <span className="font-mono text-[#00ff88] mr-1.5">
+                {String(idx + 1).padStart(2, "0")}.
+              </span>
               {s.title}
             </div>
             <p className="text-[11px] text-sg-muted leading-relaxed">{s.detail}</p>
