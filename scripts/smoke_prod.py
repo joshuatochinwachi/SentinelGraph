@@ -114,7 +114,7 @@ def _check_mcp(client: httpx.Client) -> bool:
         )
         d2 = _parse_mcp_response(r2)
         tools = d2.get("result", {}).get("tools", [])
-        ok2 = r2.status_code == 200 and len(tools) == 11
+        ok2 = r2.status_code == 200 and len(tools) >= 16
         print(
             f"[{'PASS' if ok2 else 'FAIL'}] MCP tools/list -> {r2.status_code} count={len(tools)}"
         )

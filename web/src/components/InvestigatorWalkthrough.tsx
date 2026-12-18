@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { handleSmartScrollWheel } from "@/components/MotionPrimitives";
 import {
@@ -389,8 +390,16 @@ export function InvestigatorWalkthrough({
             </div>
 
             <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-2">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-sg-muted">
-                Connect External MCP Client
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-sg-muted">
+                  Connect External MCP Client
+                </div>
+                <Link
+                  href="/docs#mcp"
+                  className="text-[11px] font-mono text-[#00ff88] hover:underline"
+                >
+                  Claude &amp; AI Setup Guide →
+                </Link>
               </div>
               <div className="flex items-center justify-between gap-2 bg-[#050505] border border-white/[0.08] rounded-lg px-3 py-2">
                 <code className="text-[11px] font-mono text-[#00ff88] break-all">{MCP_URL}</code>

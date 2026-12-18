@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { AlertTriangle, ArrowDown, Bot, Loader2, Send, ShieldCheck, Wrench } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api";
@@ -93,7 +94,10 @@ export default function InvestigatePage() {
             Investigator AI
           </h1>
           <p className="mt-1 text-xs text-sg-muted">
-            Grounded multi-provider assistant backed strictly by SentinelGraph tools and deterministic DB state.
+            Grounded multi-provider assistant backed strictly by SentinelGraph tools and deterministic DB state.{" "}
+            <Link href="/docs#mcp" className="text-[#00ff88] hover:underline font-mono">
+              Connect Claude / Cursor via MCP →
+            </Link>
           </p>
         </div>
 

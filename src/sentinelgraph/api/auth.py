@@ -58,7 +58,8 @@ def verify_api_key_and_rate_limit(
         key_id = key_hash[:12]
     else:
         # Local/test mode without configured API_KEYS_HASHED
-        client_host = request.client.host if request.client else "anonymous"
+        xff = request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+        client_host = xff or (request.client.host if request.client else "anonymous")
         key_id = hash_api_key(raw_key)[:12] if raw_key else f"ip:{client_host}"
 
     ok, retry = _RATE_LIMITER.check_and_record(key_id, rate_limit_per_minute)

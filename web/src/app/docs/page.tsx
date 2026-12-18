@@ -20,6 +20,7 @@ import {
   Terminal,
   TrendingUp,
 } from "lucide-react";
+import { McpPhoneDemo } from "@/components/McpPhoneDemo";
 
 const MCP_URL = "https://sentinelgraph-mcp.joshuatochinwachi.online/mcp";
 
@@ -534,23 +535,30 @@ export default function DocsPage() {
               </div>
             </div>
 
+            <McpPhoneDemo />
+
             <div className="space-y-2">
               <div className="text-xs font-semibold text-white">
-                Available Capabilities (11 Tools · 8 Resources · 4 Prompts)
+                Available Capabilities (16 Tools · 8 Resources · 4 Prompts)
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono">
                 {[
+                  "list_watchlist_wallets",
                   "get_wallet_profile",
                   "get_wallet_risk_score",
-                  "get_wallet_risk_interactions",
+                  "detect_suspicious_transactions",
+                  "explain_wallet_risk_factors",
+                  "identify_high_risk_interactions",
                   "get_wallet_relationships",
+                  "get_wallet_counterparties",
                   "get_common_counterparties",
+                  "get_wallet_transactions",
                   "find_connection_paths",
-                  "get_finding_evidence",
-                  "list_watchlist_wallets",
-                  "get_data_status",
                   "request_wallet_ingestion",
                   "get_job_status",
+                  "get_data_status",
+                  "get_data_quality_checks",
+                  "get_ruleset_and_rules",
                 ].map((tool) => (
                   <div
                     key={tool}
