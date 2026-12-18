@@ -107,10 +107,17 @@ const DEMO_SCRIPT: DemoStep[] = [
 
 const MCP_URL = "https://sentinelgraph-mcp.joshuatochinwachi.online/mcp";
 
-export function InvestigatorWalkthrough() {
+export function InvestigatorWalkthrough({
+  defaultExpanded = true,
+}: {
+  defaultExpanded?: boolean;
+}) {
   const chatScrollRef = useRef<HTMLDivElement>(null);
 
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(defaultExpanded);
+  useEffect(() => {
+    setExpanded(defaultExpanded);
+  }, [defaultExpanded]);
   const [paused, setPaused] = useState(false);
   const [visibleCount, setVisibleCount] = useState(0);
   const [isThinking, setIsThinking] = useState(false);

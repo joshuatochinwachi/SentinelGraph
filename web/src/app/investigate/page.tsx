@@ -32,6 +32,7 @@ export default function InvestigatePage() {
   const [error, setError] = useState<string | null>(null);
   const [wallets, setWallets] = useState<WatchlistWallet[]>([]);
   const [activeTrace, setActiveTrace] = useState<ToolTraceItem[]>([]);
+  const [hasWalletParam, setHasWalletParam] = useState(false);
   const chatScrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -44,6 +45,7 @@ export default function InvestigatePage() {
     const params = new URLSearchParams(window.location.search);
     const w = (params.get("wallet") || "").trim().toLowerCase();
     if (/^0x[a-f0-9]{40}$/.test(w)) {
+      setHasWalletParam(true);
       setInput(
         `Assess wallet ${w} over 90 days: summarize its risk score, triggered rules, top counterparties, and any OFAC or coverage findings.`
       );
@@ -118,7 +120,7 @@ export default function InvestigatePage() {
         )}
       </Reveal>
 
-      <InvestigatorWalkthrough />
+      <InvestigatorWalkthrough defaultExpanded={!hasWalletParam} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
         {/* Left: Conversation */}
