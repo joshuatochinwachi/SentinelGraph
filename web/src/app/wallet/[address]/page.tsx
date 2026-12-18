@@ -236,7 +236,7 @@ export default function WalletDetailPage() {
   if (notIngested) {
     return (
       <div className="space-y-4">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-sg-muted hover:text-white">
+        <Link href="/watchlist" className="inline-flex items-center gap-1.5 text-xs text-sg-muted hover:text-white">
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Watchlist
         </Link>
         <div className="glass-panel rounded-2xl p-6 space-y-4">
@@ -475,7 +475,7 @@ export default function WalletDetailPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-sg-muted hover:text-white">
+        <Link href="/watchlist" className="inline-flex items-center gap-1.5 text-xs text-sg-muted hover:text-white">
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Watchlist
         </Link>
         <Link

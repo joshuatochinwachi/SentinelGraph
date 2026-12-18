@@ -338,7 +338,7 @@ export function NavHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const links = [
-    { href: "/", label: "Watchlist", icon: ShieldAlert },
+    { href: "/watchlist", label: "Watchlist", icon: ShieldAlert },
     { href: "/investigate", label: "Investigate AI", icon: MessageSquare },
     { href: "/methodology", label: "Methodology", icon: BookOpen },
     { href: "/docs", label: "Docs", icon: FileText },

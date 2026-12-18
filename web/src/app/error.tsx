@@ -25,7 +25,7 @@ export default function GlobalError({
           Try Again
         </button>
         <Link
-          href="/"
+          href="/watchlist"
           className="px-4 py-2 rounded-xl glass-panel text-xs text-white"
         >
           Back to Watchlist

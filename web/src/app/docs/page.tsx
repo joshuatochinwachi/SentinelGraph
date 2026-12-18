@@ -184,7 +184,7 @@ export default function DocsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/"
+          href="/watchlist"
           className="inline-flex items-center gap-1.5 text-xs text-sg-muted hover:text-white"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Back to Watchlist
