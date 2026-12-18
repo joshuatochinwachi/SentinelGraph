@@ -15,13 +15,13 @@ from sentinelgraph.load.raw_store import (
     finish_ingestion_run,
     start_ingestion_run,
 )
+from sentinelgraph.services.risk_service import compute_and_store_r04_score
 from sentinelgraph.transform.tx_normalizer import (
     detect_address_kinds,
     normalize_internal_txs,
     normalize_normal_txs,
     normalize_token_transfers,
 )
-from sentinelgraph.services.risk_service import compute_and_store_r04_score
 
 
 def process_next_queued_job(conn: Connection, settings: Settings) -> dict[str, Any] | None:

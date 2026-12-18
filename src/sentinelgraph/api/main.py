@@ -26,7 +26,6 @@ from sentinelgraph.config import get_settings
 from sentinelgraph.db import create_db_engine
 from sentinelgraph.engine.models import load_ruleset
 from sentinelgraph.logging_config import configure_logging, get_logger
-from sentinelgraph.transform.tx_normalizer import normalize_address
 from sentinelgraph.services.api_service import (
     create_ingestion_job,
     get_common_counterparties_data,
@@ -41,6 +40,7 @@ from sentinelgraph.services.api_service import (
 from sentinelgraph.services.job_worker import process_next_queued_job
 from sentinelgraph.services.refresh_service import ensure_initial_dq, refresh_watchlist_if_stale
 from sentinelgraph.services.risk_service import build_meta, get_system_status, get_wallet_risk
+from sentinelgraph.transform.tx_normalizer import normalize_address
 
 settings_boot = get_settings()
 configure_logging(settings_boot.log_level)

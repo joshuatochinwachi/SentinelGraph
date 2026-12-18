@@ -16,6 +16,7 @@ from sentinelgraph.extract.etherscan import EtherscanClient
 from sentinelgraph.extract.planner import compute_safe_to_block, ingest_wallet_feed_resumable
 from sentinelgraph.load.raw_store import finish_ingestion_run, start_ingestion_run
 from sentinelgraph.logging_config import get_logger
+from sentinelgraph.services.risk_service import compute_and_store_r04_score
 from sentinelgraph.transform.tx_normalizer import (
     detect_address_kinds,
     normalize_address,
@@ -23,7 +24,6 @@ from sentinelgraph.transform.tx_normalizer import (
     normalize_normal_txs,
     normalize_token_transfers,
 )
-from sentinelgraph.services.risk_service import compute_and_store_r04_score
 
 logger = get_logger("sentinelgraph.refresh")
 

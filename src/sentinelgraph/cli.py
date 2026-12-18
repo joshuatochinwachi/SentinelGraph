@@ -23,6 +23,7 @@ from sentinelgraph.load.raw_store import (
     record_wallet_coverage,
     start_ingestion_run,
 )
+from sentinelgraph.services.risk_service import compute_and_store_r04_score
 from sentinelgraph.transform.rebuild import rebuild_core_from_raw
 from sentinelgraph.transform.tx_normalizer import (
     detect_address_kinds,
@@ -31,7 +32,6 @@ from sentinelgraph.transform.tx_normalizer import (
     normalize_normal_txs,
     normalize_token_transfers,
 )
-from sentinelgraph.services.risk_service import compute_and_store_r04_score
 
 app = typer.Typer(name="sg", help="SentinelGraph data engineering and intelligence CLI.")
 
