@@ -135,9 +135,13 @@ export interface GraphNode {
 export interface GraphEdge {
   source: string;
   target: string;
-  tx_count: number;
-  total_eth?: string | number;
-  element_kind?: string;
+  movement_count?: number;
+  distinct_tx_count?: number;
+  tx_count?: number;
+  value_native?: string;
+  value_stable_usd_eq?: string;
+  sample_tx_hashes?: string[];
+  evidence_kind?: string;
 }
 
 export interface ConnectedGroup {
@@ -181,6 +185,8 @@ export interface CounterpartyItem {
   outbound_count: number;
   total_value_native?: string;
   total_value_usd_eq?: string;
+  first_seen?: string;
+  last_seen?: string;
 }
 
 export interface CommonCounterpartiesData {

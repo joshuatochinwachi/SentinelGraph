@@ -29,7 +29,7 @@ import {
   MetricCard,
   TxHashLink,
 } from "@/components/ui";
-import { Reveal } from "@/components/MotionPrimitives";
+import { Reveal, handleSmartScrollWheel } from "@/components/MotionPrimitives";
 import { OnboardingGuide } from "@/components/OnboardingGuide";
 
 type TabKey = "overview" | "findings" | "relationships" | "transactions" | "method";
@@ -568,7 +568,7 @@ export default function WalletDetailPage() {
       {tab === "relationships" && (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
               <Network className="w-4 h-4 text-[#00ff88]" />
               <span className="font-medium text-white">Ego Graph Depth:</span>
               {[1, 2].map((d) => (
@@ -576,52 +576,133 @@ export default function WalletDetailPage() {
                   key={d}
                   type="button"
                   onClick={() => setDepth(d)}
-                  className={`px-3 py-1 rounded-full font-mono border ${
+                  className={`px-3 py-1 rounded-full font-mono border transition-colors ${
                     depth === d
                       ? "bg-[#00ff88]/15 border-[#00ff88]/45 text-[#00ff88]"
-                      : "glass-panel text-white/60"
+                      : "glass-panel text-white/60 hover:text-white"
                   }`}
                 >
                   {d}-hop
                 </button>
               ))}
+              {rels && (
+                <span className="ml-1 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] font-mono text-[11px] text-sg-muted">
+                  {rels.nodes?.length ?? 0} nodes · {rels.edges?.length ?? 0} edges
+                </span>
+              )}
             </div>
             {rels?.truncated && (
               <span className="text-xs font-mono text-[#F2C94C]">
-                Graph truncated to bounded node limit
+                Graph capped to bounded node limit
               </span>
             )}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="glass-panel rounded-2xl p-5 space-y-3">
+          {/* Full-width Top Counterparties Table */}
+          <div className="glass-panel rounded-2xl p-5 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs font-semibold uppercase tracking-wider text-sg-muted">
                 Top Counterparties ({counterparties.length})
               </h3>
-              <div className="overflow-x-auto max-h-80">
+              <span className="text-[11px] font-mono text-sg-muted">
+                Direct 1-hop interactions ranked by transaction count
+              </span>
+            </div>
+            {counterparties.length === 0 ? (
+              <div className="text-xs text-sg-muted">No counterparties found in this window.</div>
+            ) : (
+              <div
+                onWheel={handleSmartScrollWheel}
+                className="overflow-x-auto max-h-96 overflow-y-auto"
+              >
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-white/[0.08] text-white/55">
+                  <thead className="border-b border-white/[0.08] text-white/55 sticky top-0 bg-[#080d0a]">
                     <tr>
-                      <th className="py-2">Address</th>
-                      <th className="py-2 text-right">Txs</th>
-                      <th className="py-2 text-right">In / Out</th>
+                      <th className="py-2.5 pr-4 font-medium">Counterparty</th>
+                      <th className="py-2.5 pr-4 font-medium">Kind</th>
+                      <th className="py-2.5 pr-4 text-right font-medium">Txs</th>
+                      <th className="py-2.5 pr-4 text-right font-medium">In / Out Moves</th>
+                      <th className="py-2.5 pr-4 text-right font-medium">ETH Volume</th>
+                      <th className="py-2.5 text-right font-medium">Last Seen (UTC)</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/[0.06]">
                     {counterparties.map((cp) => (
-                      <tr key={cp.counterparty}>
-                        <td className="py-2.5">
+                      <tr key={cp.counterparty} className="hover:bg-[#00ff88]/[0.03]">
+                        <td className="py-2.5 pr-4">
                           <AddressChip address={cp.counterparty} linkToWallet />
                         </td>
-                        <td className="py-2.5 text-right font-mono">{cp.distinct_tx_count}</td>
-                        <td className="py-2.5 text-right font-mono text-sg-muted">
-                          {cp.inbound_count} / {cp.outbound_count}
+                        <td className="py-2.5 pr-4 text-sg-muted whitespace-nowrap">
+                          {formatKindClass(cp.kind)}
+                        </td>
+                        <td className="py-2.5 pr-4 text-right font-mono text-white">
+                          {cp.distinct_tx_count.toLocaleString()}
+                        </td>
+                        <td className="py-2.5 pr-4 text-right font-mono text-sg-muted whitespace-nowrap">
+                          {cp.inbound_count.toLocaleString()} / {cp.outbound_count.toLocaleString()}
+                        </td>
+                        <td className="py-2.5 pr-4 text-right font-mono text-white whitespace-nowrap">
+                          {Number(cp.total_value_native ?? 0).toFixed(4)} ETH
+                        </td>
+                        <td className="py-2.5 text-right text-sg-muted whitespace-nowrap">
+                          {formatUtcDateTime(cp.last_seen)}
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {/* Observed Ego Graph Edges (reacts to 1-hop / 2-hop) */}
+            <div className="glass-panel rounded-2xl p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-sg-muted">
+                  Observed Graph Edges ({depth}-hop · {rels?.edges?.length ?? 0})
+                </h3>
+                <EvidenceKindChip kind="OBSERVED" />
+              </div>
+              {!rels || (rels.edges || []).length === 0 ? (
+                <div className="text-xs text-sg-muted">
+                  No observed edges in this {windowDays}-day window.
+                </div>
+              ) : (
+                <div
+                  onWheel={handleSmartScrollWheel}
+                  className="overflow-x-auto max-h-80 overflow-y-auto"
+                >
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-white/[0.08] text-white/55 sticky top-0 bg-[#080d0a]">
+                      <tr>
+                        <th className="py-2 pr-3 font-medium">From</th>
+                        <th className="py-2 pr-3 font-medium">To</th>
+                        <th className="py-2 pr-3 text-right font-medium">Txs</th>
+                        <th className="py-2 text-right font-medium">ETH</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-white/[0.06]">
+                      {(rels.edges || []).slice(0, 40).map((e, idx) => (
+                        <tr key={`${e.source}-${e.target}-${idx}`} className="hover:bg-white/[0.02]">
+                          <td className="py-2 pr-3">
+                            <AddressChip address={e.source} linkToWallet />
+                          </td>
+                          <td className="py-2 pr-3">
+                            <AddressChip address={e.target} linkToWallet />
+                          </td>
+                          <td className="py-2 pr-3 text-right font-mono">
+                            {e.distinct_tx_count ?? e.tx_count ?? e.movement_count ?? 0}
+                          </td>
+                          <td className="py-2 text-right font-mono text-sg-muted whitespace-nowrap">
+                            {Number(e.value_native ?? 0).toFixed(3)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
 
             <div className="glass-panel rounded-2xl p-5 space-y-3">
@@ -651,7 +732,7 @@ export default function WalletDetailPage() {
                     {Number(commonRes.jaccard_similarity ?? 0).toFixed(4)}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {commonRes.shared_counterparties.map((a) => (
+                    {(commonRes.shared_counterparties || []).map((a) => (
                       <AddressChip key={a} address={a} linkToWallet />
                     ))}
                   </div>
