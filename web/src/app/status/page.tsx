@@ -24,11 +24,11 @@ export default function StatusPage() {
           api.getDqLatest(),
           api.getRuleset(),
         ]);
-        setStatus(sRes.data);
-        setDataAsOf(sRes.meta.data_as_of || sRes.data.latest_coverage_at);
-        setDqChecks(dqRes.data.checks);
-        setRulesetVer(rsRes.data.ruleset_version);
-        setRulesetHash(rsRes.data.sha256);
+        setStatus(sRes.data || null);
+        setDataAsOf(sRes.meta?.data_as_of || sRes.data?.latest_coverage_at || null);
+        setDqChecks(dqRes.data?.checks || []);
+        setRulesetVer(rsRes.data?.ruleset_version || "—");
+        setRulesetHash(rsRes.data?.sha256 || "—");
       } catch (err) {
         setError(err instanceof ApiClientError ? err.message : "Failed to load system status");
       } finally {

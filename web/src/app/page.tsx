@@ -37,9 +37,9 @@ export default function DashboardPage() {
     setError(null);
     try {
       const [wRes, sRes] = await Promise.all([api.listWallets(), api.getSystemStatus()]);
-      setWallets(wRes.data.wallets);
-      setStatus(sRes.data);
-      setDataAsOf(sRes.meta.data_as_of || sRes.data.latest_coverage_at);
+      setWallets(wRes.data?.wallets || []);
+      setStatus(sRes.data || null);
+      setDataAsOf(sRes.meta?.data_as_of || sRes.data?.latest_coverage_at || null);
     } catch (err) {
       setError(
         err instanceof ApiClientError ? err.message : "Failed to connect to SentinelGraph API"
@@ -267,7 +267,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="flex items-center justify-between text-[11px] font-mono text-sg-muted pt-1 border-t border-white/[0.06]">
                   <span>
-                    {w.address_kind} · {w.movement_count.toLocaleString()} movs
+                    {w.address_kind || "UNKNOWN"} · {(w.movement_count ?? 0).toLocaleString()} movs
                   </span>
                   <span className="text-[#00ff88] inline-flex items-center gap-1">
                     Open <ArrowRight className="w-3 h-3" />
@@ -309,7 +309,7 @@ export default function DashboardPage() {
                       {w.score !== null && w.score !== undefined ? Number(w.score).toFixed(2) : "—"}
                     </td>
                     <td className="px-4 py-3.5 text-right font-mono text-sg-muted">
-                      {w.movement_count.toLocaleString()}
+                      {(w.movement_count ?? 0).toLocaleString()}
                     </td>
                     <td className="px-4 py-3.5">
                       <CoverageBadge status={w.coverage_status} />

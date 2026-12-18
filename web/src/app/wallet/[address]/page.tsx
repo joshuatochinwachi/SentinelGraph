@@ -382,15 +382,15 @@ export default function WalletDetailPage() {
             <BarSeriesCard
               title="Daily Activity (Window)"
               items={dailySeries.slice(-21).map((d) => ({
-                label: d.date.slice(5),
-                value: d.tx_count,
+                label: String(d?.date || "").slice(5),
+                value: Number(d?.tx_count ?? 0),
               }))}
             />
             <BarSeriesCard
               title="Hour-of-Day Distribution (UTC)"
               items={hourHist.map((cnt, hr) => ({
                 label: String(hr).padStart(2, "0"),
-                value: cnt,
+                value: Number(cnt ?? 0),
               }))}
             />
           </div>
@@ -520,7 +520,7 @@ export default function WalletDetailPage() {
                 <div className="space-y-2 text-xs">
                   <div className="font-mono text-white">
                     Shared: {commonRes.shared_count} · Jaccard:{" "}
-                    {commonRes.jaccard_similarity.toFixed(4)}
+                    {Number(commonRes.jaccard_similarity ?? 0).toFixed(4)}
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {commonRes.shared_counterparties.map((a) => (
@@ -594,7 +594,7 @@ export default function WalletDetailPage() {
                 {txs.map((t, idx) => (
                   <tr key={`${t.tx_hash}-${idx}`} className="hover:bg-[#00ff88]/[0.03]">
                     <td className="px-4 py-3 font-mono text-sg-muted whitespace-nowrap">
-                      {new Date(t.block_time).toISOString().replace(".000Z", "Z")}
+                      {t.block_time ? new Date(t.block_time).toISOString().replace(".000Z", "Z") : "—"}
                     </td>
                     <td className="px-4 py-3">
                       <TxHashLink hash={t.tx_hash} />

@@ -179,11 +179,17 @@ export function CoverageBadge({ status }: { status?: string | null }) {
   );
 }
 
+export function safeIsoDate(value?: string | null): string {
+  if (!value) return "unavailable";
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? String(value) : d.toISOString().replace(".000Z", "Z");
+}
+
 export function DataAsOf({ value, windowDays }: { value?: string | null; windowDays?: number | null }) {
   return (
     <span className="text-xs font-mono text-sg-muted break-all">
       {windowDays ? `Window: ${windowDays}d · ` : ""}
-      data_as_of: {value ? new Date(value).toISOString().replace(".000Z", "Z") : "unavailable"}
+      data_as_of: {safeIsoDate(value)}
     </span>
   );
 }

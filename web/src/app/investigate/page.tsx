@@ -40,7 +40,7 @@ export default function InvestigatePage() {
   useEffect(() => {
     api
       .listWallets()
-      .then((res) => setWallets(res.data.wallets))
+      .then((res) => setWallets(res.data?.wallets || []))
       .catch(() => {});
   }, []);
 
@@ -171,8 +171,8 @@ export default function InvestigatePage() {
                         <AlertTriangle className="w-3.5 h-3.5" />
                         Ungrounded items:{" "}
                         {[
-                          ...m.meta.grounding.ungrounded_tx_hashes,
-                          ...m.meta.grounding.ungrounded_addresses,
+                          ...(m.meta.grounding.ungrounded_tx_hashes || []),
+                          ...(m.meta.grounding.ungrounded_addresses || []),
                         ].join(", ")}
                       </span>
                     )}

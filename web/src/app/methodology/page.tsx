@@ -23,9 +23,9 @@ export default function MethodologyPage() {
   useEffect(() => {
     Promise.all([api.getRules(), api.getRuleset()])
       .then(([rRes, rsRes]) => {
-        setRules(rRes.data.rules);
-        setVersion(rsRes.data.ruleset_version);
-        setSha(rsRes.data.sha256);
+        setRules(rRes.data?.rules || []);
+        setVersion(rsRes.data?.ruleset_version || "—");
+        setSha(rsRes.data?.sha256 || "—");
       })
       .catch((err) => {
         setError(err instanceof ApiClientError ? err.message : "Failed to load ruleset");
