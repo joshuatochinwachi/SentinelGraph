@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import tempfile
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -148,14 +149,20 @@ def refresh_watchlist_if_stale(
     with engine.begin() as conn:
         run_dq_checks(conn)
 
+    tmp_file: Path | None = None
     try:
-        xml_bytes = download_ofac_xml()
-        snap = parse_ofac_xml(xml_bytes)
+        with tempfile.NamedTemporaryFile(suffix=".xml", delete=False) as tf:
+            tmp_file = Path(tf.name)
+        download_ofac_xml(settings.ofac_sdn_url, tmp_file)
+        snap = parse_ofac_xml(tmp_file)
         with engine.begin() as conn:
-            ofac_res = load_ofac_snapshot(conn, snap)
+            ofac_res = load_ofac_snapshot(conn, snap, settings.ofac_sdn_url)
         logger.info("ofac.refresh.checked", **ofac_res)
     except Exception as exc:
         logger.warning("ofac.refresh.failed", error=str(exc))
+    finally:
+        if tmp_file is not None:
+            tmp_file.unlink(missing_ok=True)
 
     logger.info("watchlist.refresh.complete", refreshed=refreshed, safe_to_block=safe_to)
     return {"skipped": False, "refreshed": refreshed, "safe_to_block": safe_to}
