@@ -221,11 +221,7 @@ def ingest_watchlist_cmd(
             is_hv = item.get("entity_class") == "HIGH_VOLUME_ENTITY"
             is_ofac = "ofac" in str(item.get("group", "")).lower()
             max_cap = 200 if is_hv else (500 if is_ofac else 5000)
-            wallet_from = (
-                0
-                if is_ofac
-                else max(0, safe_to - (2000 if is_hv else block_lookback))
-            )
+            wallet_from = 0 if is_ofac else max(0, safe_to - (2000 if is_hv else block_lookback))
             typer.echo(f"[{idx}/{len(items)}] Ingesting {addr} ({item.get('group', '')})...")
             with engine.begin() as conn:
                 run_id = start_ingestion_run(conn, "BACKFILL", {"wallet": addr})

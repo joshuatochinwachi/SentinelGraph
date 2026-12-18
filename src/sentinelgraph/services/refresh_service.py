@@ -87,11 +87,7 @@ def refresh_watchlist_if_stale(
             is_hv = item.get("entity_class") == "HIGH_VOLUME_ENTITY"
             is_ofac = "ofac" in str(item.get("group", "")).lower()
             max_cap = 200 if is_hv else (500 if is_ofac else 5000)
-            wallet_from = (
-                0
-                if is_ofac
-                else max(0, safe_to - (2000 if is_hv else block_lookback))
-            )
+            wallet_from = 0 if is_ofac else max(0, safe_to - (2000 if is_hv else block_lookback))
             with engine.begin() as conn:
                 run_id = start_ingestion_run(conn, "WATCHLIST_REFRESH", {"wallet": addr})
                 for rtype in ("TX", "INTERNAL", "TOKEN_TRANSFER"):
