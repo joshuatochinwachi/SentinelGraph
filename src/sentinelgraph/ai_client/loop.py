@@ -230,6 +230,7 @@ async def run_agent_turn(
     *,
     tool_executor: Callable[[str, dict[str, Any]], Awaitable[dict[str, Any]]],
     providers: list[dict[str, Any]],
+    history: list[dict[str, str]] | None = None,
     max_iterations: int = 8,
     http_client: httpx.AsyncClient | None = None,
 ) -> AgentTurnResult:
@@ -237,10 +238,14 @@ async def run_agent_turn(
     if not providers:
         raise RuntimeError("No LLM providers configured")
 
-    messages: list[dict[str, Any]] = [
-        {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": user_message},
-    ]
+    messages: list[dict[str, Any]] = [{"role": "system", "content": SYSTEM_PROMPT}]
+    if history:
+        for h in history[-12:]:
+            role = h.get("role")
+            content = str(h.get("content") or "").strip()
+            if role in ("user", "assistant") and content:
+                messages.append({"role": role, "content": content})
+    messages.append({"role": "user", "content": user_message})
     trace: list[ToolTraceItem] = []
 
     owns_client = http_client is None

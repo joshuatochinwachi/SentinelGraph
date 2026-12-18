@@ -16,9 +16,12 @@ interface ChatTurn {
 }
 
 const SUGGESTED_PROMPTS = [
-  "What is the current data freshness and label snapshot status?",
-  "Give me the risk score and findings for 0xd8da6bf26964af9d7eed9e03e53415d37aa96045 over 90 days.",
-  "Check whether 0x8589427373d6d84e98730d7795d8f6f8731fda16 has sufficient data or any OFAC findings.",
+  "What is the current data freshness, covered wallet count, and OFAC label snapshot status?",
+  "Give me the risk score, behavioral profile, and findings for 0xd8da6bf26964af9d7eed9e03e53415d37aa96045 over 90 days.",
+  "Check whether 0x8589427373d6d84e98730d7795d8f6f8731fda16 has sufficient data or any OFAC sanctions labels.",
+  "Why is high-volume router 0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45 capped and excluded as a bridge hub?",
+  "Compare counterparties and Jaccard similarity between 0xd8da6bf26964af9d7eed9e03e53415d37aa96045 and 0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45.",
+  "List all watchlist wallets sorted by review priority and highlight any Elevated or High priority addresses.",
 ];
 
 export default function InvestigatePage() {
@@ -38,6 +41,13 @@ export default function InvestigatePage() {
   }, [messages, loading]);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const w = (params.get("wallet") || "").trim().toLowerCase();
+    if (/^0x[a-f0-9]{40}$/.test(w)) {
+      setInput(
+        `Assess wallet ${w} over 90 days: summarize its risk score, triggered rules, top counterparties, and any OFAC or coverage findings.`
+      );
+    }
     api
       .listWallets()
       .then((res) => setWallets(res.data?.wallets || []))

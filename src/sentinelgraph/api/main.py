@@ -965,6 +965,26 @@ async def api_chat(req: ChatRequest) -> Any:
 
     collected_outputs: list[dict[str, Any]] = []
     engine = create_db_engine(settings.database_url)
+    history: list[dict[str, str]] = []
+    if req.session_id:
+        with engine.connect() as conn:
+            hist_rows = conn.execute(
+                text(
+                    """
+                    SELECT user_message, final_answer
+                    FROM ops.chat_traces
+                    WHERE session_id = :sid
+                    ORDER BY created_at DESC
+                    LIMIT 6
+                    """
+                ),
+                {"sid": req.session_id},
+            ).fetchall()
+        for u_msg, a_msg in reversed(hist_rows):
+            if u_msg:
+                history.append({"role": "user", "content": str(u_msg)})
+            if a_msg:
+                history.append({"role": "assistant", "content": str(a_msg)})
 
     async def _executor(name: str, args: dict[str, Any]) -> dict[str, Any]:
         with engine.begin() as conn:
@@ -1049,6 +1069,7 @@ async def api_chat(req: ChatRequest) -> Any:
             req.message,
             tool_executor=_executor,
             providers=providers,
+            history=history,
             max_iterations=settings.max_tool_iterations,
         )
     except Exception as exc:
